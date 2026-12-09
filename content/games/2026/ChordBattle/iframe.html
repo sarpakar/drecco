@@ -215,7 +215,7 @@ footer{margin-top:28px}
 /* setup: each step in its own colour */
 .rainbow{height:6px;border-radius:3px;margin:10px 0 4px;background:linear-gradient(90deg,var(--oct) 0 18%,var(--fif) 18% 36%,var(--fou) 36% 52%,var(--M6) 52% 70%,var(--uni) 70% 84%,var(--m3) 84% 100%);opacity:.9}
 .rainbow.r2{background:linear-gradient(90deg,var(--fou) 0 22%,var(--tone) 22% 40%,var(--M3) 40% 58%,var(--oct) 58% 78%,var(--fif) 78% 100%)}
-.stepbox{margin-top:7px;padding:9px 14px 11px;border-radius:16px;background:color-mix(in srgb,var(--ac) 7%,transparent);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);border-left:4px solid var(--ac)}
+.stepbox{margin-top:5px;padding:9px 14px 11px;border-radius:16px;background:color-mix(in srgb,var(--ac) 7%,transparent);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);border-left:4px solid var(--ac)}
 .stepbox .step{margin-top:0!important;flex-wrap:wrap}
 .stepbox .stepn{background:var(--ac)!important}
 .stepbox h3{color:color-mix(in srgb,var(--ac) 50%,var(--star))}
@@ -225,6 +225,9 @@ footer{margin-top:28px}
 .stepbox .names{margin-top:8px}
 .choice.inl{margin:0 0 0 auto;gap:6px}
 .choice.inl .opt{flex-direction:row;align-items:baseline;gap:6px;min-height:40px;padding:6px 12px}
+#bChoice .opt{flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:5px 10px}
+#bChoice .opt b{font-size:18px;line-height:1.1}
+#bChoice .opt span{font-size:11.5px}
 .choice.inl .opt b{font-size:19px}
 .choice.inl .opt span{font-size:12px}
 .styles{margin-top:8px}
@@ -250,13 +253,16 @@ footer{margin-top:28px}
 .stepbox .names{gap:8px 16px}
 .stepbox .name input{min-height:38px;padding:6px 12px}
 .stylecard{min-height:0}
+.stylecard .brkNote{font-size:11px;font-style:italic;color:var(--M3)}
 .lore{max-width:none}
 #rulesBox .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
-#rulesBox .hcell{min-height:44px;padding:4px 10px;font-size:14px}
-#rulesBox .hcell .r{font-size:20px}
-#rulesBox .hcell .nm{display:flex;flex-direction:column;line-height:1.15}
-#rulesBox .hcell .nm small{font-size:11.5px;font-weight:600;opacity:.75}
-#rulesBox .hcell b{font-size:16px}
+#rulesBox .hcell{min-height:42px;font-size:14px}
+#legend .lchip .nm{font-size:12px}
+#legend .lchip .lab{gap:5px}
+#rulesBox .hcell .r{font-size:18px}
+#rulesBox .hcell .lab{padding:0 10px;gap:9px}
+#rulesBox .hcell .nm{font-size:14px}
+#rulesBox .hcell b{font-size:18px;min-width:50px}
 #rulesBox .htable{gap:5px}
 #rulesBox .hchip{min-height:32px;padding:2px 10px 2px 8px}
 #rulesBox .ptsb{padding:4px 0;width:58px}#rulesBox .ptsb b{font-size:17px}
@@ -319,9 +325,9 @@ body.playing #title{font-size:34px}
 .step:first-of-type{margin-top:18px}
 .stepn{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--oct);color:var(--night);font-weight:700;font-size:15px}
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.stylecard{min-height:84px;padding:14px 16px;gap:6px;justify-content:flex-start}
-.stylecard b{font-size:26px}
-.stylecard span{font-size:13.5px;line-height:1.4}
+.stylecard{min-height:84px;padding:11px 14px;gap:6px;justify-content:flex-start}
+.stylecard b{font-size:24px}
+.stylecard span{font-size:12.5px;line-height:1.35}
 .more{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .more summary{cursor:pointer;font-weight:600;list-style:none}
 .more summary::-webkit-details-marker{display:none}
@@ -336,12 +342,13 @@ body.playing .lore{display:none}
 .legend{margin-top:12px;padding:12px 14px}
 .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.lchip{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:10px;border:1.5px solid currentColor;background:currentColor;font-size:13px;text-align:left;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .2s}
-.lchip:hover{transform:translateY(-1px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 14px 2px currentColor}
-.lchip:active{transform:translateY(1px)}
-.lchip .r{font-family:var(--serif);font-weight:700;font-size:17px;flex:none;color:var(--night)}
-.lchip .nm{color:var(--night);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lchip b{flex:none;color:var(--night);font-weight:800}
+.lchip{display:flex;align-items:stretch;gap:4px;min-height:32px;padding:0;border:none;border-radius:10px;background:transparent;font-size:13px;text-align:left;transition:transform .12s}
+.lchip:hover{transform:translateY(-1px)}
+.lchip:hover .lab,.lchip:hover b{box-shadow:0 0 14px 2px currentColor}
+.lchip .lab{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 7px;border-radius:9px;background:currentColor;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.lchip .r{flex:none;font-family:var(--head);font-weight:900;font-size:15px;color:var(--night)}
+.lchip .nm{min-width:0;font-weight:700;font-size:12.5px;color:var(--night);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lchip b{flex:none;display:flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;border-radius:9px;border:2px solid currentColor;background:#0b1026;font-family:var(--head);font-weight:900;font-size:15px;color:currentColor}
 /* Dr Ecco frame (1280 wide): during play the header folds into one line and the quote rests, so the string and preview fit */
 body.playing .top{display:block;margin-bottom:16px}
 body.playing .top>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:center}
@@ -382,10 +389,9 @@ body.playing .mist{display:none}
       <div class="stepbox" style="--ac:var(--fif)">
         <div class="step"><span class="stepn">2</span><h3>Pick a play style</h3></div>
         <div class="styles" role="group" aria-label="Play style">
-          <button class="opt stylecard" data-rule="classic"><b>Chord Collector</b><span>Score the moment you make a harmony. Your points are safe.</span></button>
-          <button class="opt stylecard" data-rule="chords"><b>Chord Breaker</b><span>Scored after the last bridge, so you can break your rival’s chords.</span></button>
+          <button class="opt stylecard" data-rule="classic"><b>Chord Collector</b><span>All about racking up points: you score the moment you make a harmony, and your total keeps growing.</span></button>
+          <button class="opt stylecard" data-rule="chords"><b>Chord Breaker</b><span>All about strategy and long-game thinking: scores are only counted at the end, from the final layout.</span><span class="note brkNote" id="ruleNote"></span></button>
         </div>
-        <p class="note" style="margin-top:6px" id="ruleNote"></p>
       </div>
       <div class="stepbox" style="--ac:var(--fou)">
         <div class="step"><span class="stepn">3</span><h3>Game length</h3><div class="choice inl" id="bChoice" role="group" aria-label="Bridges per player"></div></div>
@@ -1099,7 +1105,7 @@ function chordPreview(e,m){
 function renderLegend(){
   const sh=isChords()||!!S.tier, list=sh?activeH(S.tier||'all').slice().sort((a,b)=>a.pts-b.pts||a.q*b.p-b.q*a.p):RATIOS;
   const set=S.tier?TIERS[S.tier].name:'Classic three';
-  const item=(cls,demo,ratio,nm,pts)=>`<button class="lchip c-${cls}" data-demo="${demo}" title="Hear the ${nm.toLowerCase()}"><span class="r">${ratio}</span><span class="nm">${nm}</span><b>+${pts}</b></button>`;
+  const item=(cls,demo,ratio,nm,pts)=>`<button class="lchip c-${cls}" data-demo="${demo}" title="Hear the ${nm.toLowerCase()}"><span class="lab"><span class="r">${ratio}</span><span class="nm">${nm}</span></span><b>+${pts}</b></button>`;
   const eq=isChords()?item('uni','uni','=','Equal sides',CW[3]):item('uni','uni','=','Equal halves',UNI.pts);
   $('legend').innerHTML=`<div class="lhead"><span class="tlab" style="margin:0">Harmonies · <b>${set}</b></span><span class="note">${isChords()?'scored after the last bridge':'scored when placed'} · tap to hear</span></div>
     <div class="lgrid">${list.map(h=>item(h.cls,sh?`${h.p}:${h.q}`:h.cls,`${h.p}:${h.q}`,h.name,h.pts)).join('')}${eq}</div>`;
@@ -1203,7 +1209,7 @@ function howGrid(){
   const list=tierOn()?activeH().slice().sort((a,b)=>a.pts-b.pts||a.q*b.p-b.q*a.p).map(h=>({cls:h.cls,demo:`${h.p}:${h.q}`,r:`${h.p}:${h.q}`,nm:h.name,ex:h.ex,pts:h.pts}))
     :RATIOS.map(r=>({cls:r.cls,demo:r.cls,r:`${r.p}:${r.q}`,nm:r.name,ex:{oct:'12 | 6',fif:'15 | 10',fou:'8 | 6'}[r.cls],pts:r.pts}));
   list.push({cls:'uni',demo:'uni',r:'=',nm:ch?'Equal sides':'Equal halves',ex:'6 | 6',pts:ch?CW[3]:1});
-  return `<div class="hgrid">${list.map(h=>`<button class="lchip hcell c-${h.cls}" data-demo="${h.demo}" aria-label="Hear the ${h.nm.toLowerCase()}, ${h.r}"><span class="r">${h.r}</span><span class="nm">${h.nm}<small>${h.ex}</small></span><b>+${h.pts}</b></button>`).join('')}</div>`;
+  return `<div class="hgrid">${list.map(h=>`<button class="lchip hcell c-${h.cls}" data-demo="${h.demo}" aria-label="Hear the ${h.nm.toLowerCase()}, ${h.r}"><span class="lab"><span class="r">${h.r}</span><span class="nm">${h.nm}</span></span><b>+${h.pts}</b></button>`).join('')}</div>`;
 }
 function howHTML(){
   const ch=setup.rule==='chords';
@@ -1244,7 +1250,7 @@ function renderSetup(){
       const tk=owner>=0&&owner!==i;
       return `<button class="swatch${tk?' taken':''}" data-pi="${i}" data-c="${p.c}" title="${p.n}${tk?` (taken by ${esc(setup.names[owner]||NAMES[owner])})`:''}" aria-label="${p.n}${tk?', taken':''}" aria-pressed="${owner===i}" ${tk?'disabled':''} style="background:${p.c};color:${p.c}"></button>`}).join('')}</div></div>`).join('');
   const bs=Object.keys(cfg.bridges).map(Number).sort((a,b)=>a-b);if(!bs.includes(setup.B))setup.B=bs.includes(5)?5:bs[0];
-  $('bChoice').innerHTML=bs.map(b=>`<button class="opt" data-b="${b}" aria-pressed="${b===setup.B}" title="${b*P+(setup.rule==='chords'?CHX:0)} bridges in all"><b>${cfg.bridges[b].label}</b><span>${b}${bs.length>2?'':' each'}</span></button>`).join('');
+  $('bChoice').innerHTML=bs.map(b=>`<button class="opt" data-b="${b}" aria-pressed="${b===setup.B}" title="${b*P+(setup.rule==='chords'?CHX:0)} bridges in all"><b>${cfg.bridges[b].label}</b><span>${b} bridges each</span></button>`).join('');
   const lens=cfg.bridges[setup.B].lengths;const ns=Object.keys(lens).map(Number).sort((a,b)=>a-b);
   if(setup.n!=='random'&&!ns.includes(setup.n))setup.n='random';
   $('nChoice').innerHTML=`<div class="lrow"><span></span><div class="lbtns"><button class="opt" data-n="random" aria-pressed="${setup.n==='random'}"><b>✦</b><span>Oracle’s choice</span></button></div></div>`+
@@ -1254,7 +1260,7 @@ function renderSetup(){
   $('stoneSw').setAttribute('aria-pressed',setup.stones);$('stoneSw').disabled=setup.custom;
   $('stoneNote').textContent=setup.custom?'Your own stones replace the Oracle’s while “Place the stones myself” is on.':setup.stones?((setup.rule==='chords'||setup.P===2)?`The Oracle sets 1 or 2 stones before each game, so every game starts differently. Each layout was checked, with snake order, to keep a single game within about a point between strong players.`:`The Oracle sets 1 or 2 stones before each game, so every game starts differently. The layouts are dealt as a set: once every player has opened a game, no one has been handed more advantage than anyone else.`):'Without stones every game uses the same bare string, and players simply take turns opening.';
   document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===setup.rule));
-  $('ruleNote').textContent=setup.rule==='chords'&&!chcfg(setup.tier,P)?`Chord Breaker is tuned for 2 players so far; with ${P} the stones are dealt at random.`:'';$('ruleNote').classList.toggle('hidden',!$('ruleNote').textContent);
+  $('ruleNote').textContent=setup.rule==='chords'&&!chcfg(setup.tier,P)?`Tuned for 2 players; with ${P}, stones are dealt at random.`:'';$('ruleNote').classList.toggle('hidden',!$('ruleNote').textContent);
   $('tierBox').hidden=!(setup.rule==='chords'||setup.P===2);$('sndStepN').textContent=$('tierBox').hidden?'4':'5';
   document.querySelectorAll('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===setup.tier));
 
