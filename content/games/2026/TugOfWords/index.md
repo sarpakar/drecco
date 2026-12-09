@@ -19,6 +19,15 @@ Two players share **one word** and take turns changing it, one letter at a time.
 - Players alternate, **10 moves each**. You may **pass** instead of moving: it uses one of your 10 moves,
   leaves the word unchanged and scores nothing. If you have no legal move, you pass automatically.
 
+## Letter Race: first to collect your letters
+
+- Your target is a short word, like **CAT**. You want each of its letters in the shared word, **in any position**.
+- A letter is **collected** when it is in the word **after your move**, and it **stays collected** even if it
+  later leaves the word. (DATE has the A and T of CAT, so Red collects A and T.)
+- **First to collect every letter wins.** If the first player finishes, the other player gets **one last turn**:
+  if they also collect every letter, it's a **tie**.
+- If nobody finishes in 10 moves each, whoever collected **more letters** wins. Same number: a tie.
+
 ## Letter Grab: collect your letters
 
 - Your target is a short word, like **CAT**. You want its letters in the shared word, **in any position**.

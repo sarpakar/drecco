@@ -1,5 +1,7 @@
 /* Tug of Words
  * Two players share one word and change it one letter at a time.
+ *   Letter Race ('race'): collect your target's letters (each counts once it is in the word after your move);
+ *             first to collect them all wins; if the first player finishes, the other gets one last turn to tie.
  *   Simple:   score 1 point per target letter in the word after each of your moves.
  *   Advanced: finish closest (edit distance) to your target word; a match is two games, seats swapped.
  * Static page: words.js (dictionary) and setups.js (fair start/target sets) are loaded before this file.
@@ -139,11 +141,18 @@
 
   /** Higher is better for player p: Simple = letters in the word, Advanced = minus letters away. */
   function goalScore(word, p) {
+    if (S.mode === 'race') return newLetters(word, p).length;
     return S.mode === 'simple' ? letterCount(word, S.targets[p]) : -editDistance(word, S.targets[p]);
+  }
+
+  /** Letter Race: target letters in `word` that player p has not collected yet. */
+  function newLetters(word, p) {
+    return lettersIn(word, S.targets[p]).filter(function (ch) { return S.collected[p].indexOf(ch) < 0; });
   }
 
   /** Does this word win the game outright for player p? */
   function winsFor(word, p) {
+    if (S.mode === 'race') return S.collected[p].length + newLetters(word, p).length === S.targets[p].length;
     return S.mode === 'simple' ? letterCount(word, S.targets[p]) === S.targets[p].length : word === S.targets[p];
   }
 
@@ -166,6 +175,15 @@
   function hardValue(w, p, q) {
     var used2 = new Set(S.used); used2.add(w);
     var replies = neighbors(w).filter(function (r) { return !used2.has(r); });
+    if (S.mode === 'race') {
+      // New letters I collect now, minus the most new letters the opponent can collect on their reply.
+      var oppNew = 0;
+      for (var k = 0; k < replies.length; k++) {
+        if (winsFor(replies[k], q)) return -1000;
+        oppNew = Math.max(oppNew, newLetters(replies[k], q).length);
+      }
+      return newLetters(w, p).length - oppNew;
+    }
     if (S.mode === 'simple') {
       // My points now, minus the most the opponent can score on their reply.
       var oppBest = 0;
@@ -208,7 +226,7 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   function newMatch(mode, names, bot) {
-    var setup = pick(SETUPS[mode]);
+    var setup = pick(SETUPS[mode === 'race' ? 'simple' : mode]);   // Letter Race uses the kid-word setups
     var targets = Math.random() < 0.5 ? [setup[1], setup[2]] : [setup[2], setup[1]];
     S = {
       mode: mode,
@@ -230,6 +248,8 @@
     S.used = new Set([S.start]);
     S.history = [{ p: -1, word: S.start }];
     S.points = [0, 0];
+    S.collected = [[], []];   // Letter Race: letters each player has collected
+    S.lastTurnFor = null;     // Letter Race: player who gets one last turn after the other finished
     S.moves = [0, 0];
     S.over = false;
     S.lastDesc = null;
@@ -269,10 +289,11 @@
 
   function playMove(p, word) {
     var desc = describeMove(S.cur, word);
-    var got = S.mode === 'simple' ? lettersIn(word, S.targets[p]) : [];
+    var got = isLetterMode() ? lettersIn(word, S.targets[p]) : [];
+    var fresh = S.mode === 'race' ? newLetters(word, p) : [];
     S.cur = word;
     S.used.add(word);
-    S.history.push({ p: p, word: word, text: desc.text, got: got });
+    S.history.push({ p: p, word: word, text: desc.text, got: got, fresh: fresh });
     S.moves[p]++;
     S.turn++;
     S.lastDesc = desc;
@@ -281,7 +302,12 @@
       S.points[p] += got.length;
       note += got.length ? '  ·  +' + got.length + ' (' + got.join(', ').toUpperCase() + ')' : '  ·  +0';
     }
+    if (S.mode === 'race') {
+      S.collected[p] = S.collected[p].concat(fresh);
+      note += fresh.length ? '  \u00b7  collected ' + fresh.join(', ').toUpperCase() : '  \u00b7  nothing new';
+    }
     S.lastNote = note;
+    if (S.mode === 'race' && raceCheck(p)) return;
     if (S.mode === 'simple' && got.length === S.targets[p].length) return finish({ instant: p });
     if (S.mode === 'advanced') {
       for (var q = 0; q < 2; q++) if (word === S.targets[q]) return finish({ instant: q });
@@ -290,6 +316,32 @@
     if (S.turn >= TOTAL_MOVES) return finish({});
     render();
     afterTurnChange();
+  }
+
+  function isLetterMode() { return S.mode === 'simple' || S.mode === 'race'; }
+
+  function raceDone(p) { return S.collected[p].length === S.targets[p].length; }
+
+  /** Letter Race, after player p's turn (move or pass). Returns true if the game ended. */
+  function raceCheck(p) {
+    var q = 1 - p;
+    if (S.lastTurnFor === p) {                       // p just used the last turn
+      finish(raceDone(p) ? { both: true } : { instant: q });
+      return true;
+    }
+    if (raceDone(p)) {
+      var firstInRound = (S.turn - 1) % 2 === 0;     // p moved first in this round
+      if (firstInRound && S.turn < TOTAL_MOVES) {
+        S.lastTurnFor = q;
+        setMessage(name(p) + ' collected every letter! ' + name(q) + ' gets one last turn to tie.', 'info');
+        render();
+        afterTurnChange(true);
+        return true;
+      }
+      finish({ instant: p });
+      return true;
+    }
+    return false;
   }
 
   /** The current player chooses to pass: uses one of their moves, word unchanged, no points. */
@@ -302,6 +354,7 @@
     S.lastDesc = null;
     S.lastNote = name(p) + ' passed' + (S.mode === 'simple' ? '  \u00b7  +0' : '');
     setMessage('', '');
+    if (S.mode === 'race' && raceCheck(p)) return true;
     if (S.turn >= TOTAL_MOVES) { finish({}); return true; }
     render();
     afterTurnChange();
@@ -309,7 +362,7 @@
   }
 
   /** Auto-pass players who have no legal move. */
-  function afterTurnChange() {
+  function afterTurnChange(keepMessage) {
     var passes = [];
     while (!S.over && S.turn < TOTAL_MOVES) {
       var legal = neighbors(S.cur).filter(function (w) { return !S.used.has(w); });
@@ -319,8 +372,12 @@
       S.moves[p]++;
       S.turn++;
       passes.push(name(p));
+      if (S.mode === 'race' && raceCheck(p)) return;
     }
     if (passes.length) setMessage(passes.join(' and ') + ' had no legal move and passed.', 'info');
+    else if (!keepMessage && S.mode === 'race' && S.lastTurnFor !== null) {
+      setMessage('Last turn for ' + name(S.lastTurnFor) + ': collect every letter to tie!', 'info');
+    }
     if (!S.over && S.turn >= TOTAL_MOVES) return finish({});
     render();
     if (isBotTurn()) scheduleBot(); else focusInput();
@@ -331,7 +388,42 @@
   function finish(opts) {
     S.over = true;
     render();
-    if (S.mode === 'simple') finishSimple(opts); else finishAdvanced(opts);
+    if (S.mode === 'race') finishRace(opts);
+    else if (S.mode === 'simple') finishSimple(opts); else finishAdvanced(opts);
+  }
+
+  function finishRace(opts) {
+    var w = null, reason;
+    var c = [S.collected[0].length, S.collected[1].length];
+    if (opts.both) {
+      reason = 'Both players collected every letter: a tie!';
+    } else if (opts.instant !== undefined) {
+      w = opts.instant;
+      reason = S.lastTurnFor === 1 - w
+        ? name(w) + ' collected every letter of ' + S.targets[w].toUpperCase() + ', and ' + name(1 - w) + ' couldn\u2019t catch up on the last turn.'
+        : name(w) + ' collected every letter of ' + S.targets[w].toUpperCase() + ' first!';
+    } else if (c[0] !== c[1]) {
+      w = c[0] > c[1] ? 0 : 1;
+      reason = 'Nobody collected every letter in ' + MOVES_EACH + ' moves each, so the most letters collected wins.';
+    } else {
+      reason = 'Nobody collected every letter, and both collected the same number.';
+    }
+    var rows = [0, 1].map(function (p) {
+      var got = S.collected[p];
+      return '<tr><td class="' + COLORS[p] + '-text"><b>' + esc(name(p)) + '</b></td><td>' +
+        tilesHtml(S.targets[p], 'small', function (i, ch) { return got.indexOf(ch) >= 0 ? ' lit-' + COLORS[p] : ' target-' + COLORS[p]; }) +
+        '</td><td><b>' + got.length + ' of ' + S.targets[p].length + '</b></td></tr>';
+    }).join('');
+    showOverlay(
+      twoColumn(
+        title(w, 'wins!', 'It\u2019s a tie!') +
+        '<div class="result-sub">' + reason + '</div>' +
+        setupHtml(S.start, S.targets, S.first) +
+        '<table class="result-table"><tr><th>Player</th><th>Letters</th><th>Collected</th></tr>' + rows + '</table>' +
+        '<div class="note">Final word: <b>' + S.cur.toUpperCase() + '</b></div>',
+        '<div class="log-title">Every move</div><div class="log">' + moveLogHtml(S.history, S.targets, 'race') + '</div>'),
+      [btn('Play again (new words)', function () { newMatch('race', S.names, S.bot); }),
+       btn('Menu', showMenu, true)]);
   }
 
   function finishSimple(opts) {
@@ -449,7 +541,9 @@
   /** Numbered list of every move with the score after it. */
   function moveLogHtml(history, targets, mode) {
     var cur = history[0].word, pts = [0, 0];
-    var head = mode === 'simple'
+    var head = mode === 'race'
+      ? '<th>#</th><th>Player</th><th>Word</th><th>Move</th><th>New</th><th class="red-text">' + esc(name(0)) + '</th><th class="blue-text">' + esc(name(1)) + '</th>'
+      : mode === 'simple'
       ? '<th>#</th><th>Player</th><th>Word</th><th>Move</th><th>+</th><th class="red-text">' + esc(name(0)) + '</th><th class="blue-text">' + esc(name(1)) + '</th>'
       : '<th>#</th><th>Player</th><th>Word</th><th>Move</th><th class="red-text">' + esc(name(0)) + ' away</th><th class="blue-text">' + esc(name(1)) + ' away</th>';
     var rows = history.map(function (h, i) {
@@ -461,7 +555,11 @@
         if (h.pass) { word = '<span class="log-muted">' + cur.toUpperCase() + '</span>'; move = h.auto ? 'no legal move: passed' : 'passed'; }
         else { cur = h.word; word = '<b>' + h.word.toUpperCase() + '</b>'; move = h.text; }
       }
-      if (mode === 'simple') {
+      if (mode === 'race') {
+        if (i > 0 && !h.pass) pts[h.p] += h.fresh.length;
+        var newTxt = (i === 0 || h.pass || !h.fresh.length) ? '' : h.fresh.join('').toUpperCase();
+        extra = '<td>' + newTxt + '</td><td>' + pts[0] + ' of ' + targets[0].length + '</td><td>' + pts[1] + ' of ' + targets[1].length + '</td>';
+      } else if (mode === 'simple') {
         var gain = (i > 0 && !h.pass) ? h.got.length : 0;
         if (i > 0) pts[h.p] += gain;
         var gainTxt = i === 0 ? '' : h.pass ? '0' : '+' + gain + (gain ? ' (' + h.got.join('').toUpperCase() + ')' : '');
@@ -509,7 +607,9 @@
 
   function render() {
     var p = currentPlayer();
-    document.getElementById('mode-badge').textContent = S.mode === 'simple' ? 'Letter Grab' : 'Word Tug';
+    var badge = document.getElementById('mode-badge');
+    badge.textContent = { race: 'Letter Race', simple: 'Letter Grab', advanced: 'Word Tug' }[S.mode];
+    badge.className = 'badge mode-' + S.mode;
     var shownTurn = Math.min(S.turn + 1, TOTAL_MOVES);
     document.getElementById('progress').textContent =
       (S.mode === 'advanced' ? 'Game ' + (S.gameIndex + 1) + ' of 2  ·  ' : '') +
@@ -525,7 +625,7 @@
     var desc = S.lastDesc;
     document.getElementById('word').innerHTML = tilesHtml(S.cur, '', function (i, ch) {
       var cls = '';
-      if (S.mode === 'simple') {
+      if (isLetterMode()) {
         if (S.targets[0].indexOf(ch) >= 0) cls += ' r';
         else if (S.targets[1].indexOf(ch) >= 0) cls += ' b';
       }
@@ -555,7 +655,13 @@
     var tag = S.bot && S.bot.player === p ? 'Thinking\u2026' : 'Your turn';
     h += '<div class="turn-tag" style="background:var(--' + color + ');visibility:' + (active ? 'visible' : 'hidden') + '">' + tag + '</div>';
     h += '<div class="plabel">Target</div>';
-    if (S.mode === 'simple') {
+    if (S.mode === 'race') {
+      var got = S.collected[p];
+      h += tilesHtml(t, 'small', function (i, ch) { return got.indexOf(ch) >= 0 ? ' lit-' + color : ' target-' + color; });
+      h += '<div class="psmall">Lit letters are collected for good</div>';
+      h += '<div class="plabel">Collected</div><div class="pbig ' + color + '-text">' + got.length + '<span class="pof"> / ' + t.length + '</span></div>';
+      if (S.lastTurnFor === p && !S.over) h += '<div class="last-turn">Last turn!</div>';
+    } else if (S.mode === 'simple') {
       h += tilesHtml(t, 'small', function (i, ch) { return S.cur.indexOf(ch) >= 0 ? ' lit-' + color : ' target-' + color; });
       var now = letterCount(S.cur, t);
       h += '<div class="psmall">' + now + ' of ' + t.length + ' letters in the word now</div>';
@@ -568,7 +674,9 @@
       }
     }
     h += '<div class="psmall">Moves used: ' + S.moves[p] + ' / ' + MOVES_EACH + '</div>';
-    h += '<div class="reminder">' + (S.mode === 'simple'
+    h += '<div class="reminder">' + (S.mode === 'race'
+      ? 'A letter is collected when it is in the word after your move. First to collect them all wins.'
+      : S.mode === 'simple'
       ? 'After your move, you score 1 point for each of your target letters in the word.'
       : 'Make the word your target. After 10 moves each, fewer letters away wins.') + '</div>';
     el.innerHTML = h;
@@ -658,6 +766,7 @@
   function init() {
     window.addEventListener('resize', fit);
     fit();
+    document.getElementById('pick-race').addEventListener('click', function () { newMatch('race', readNames(), readOpponent()); });
     document.getElementById('pick-simple').addEventListener('click', function () { newMatch('simple', readNames(), readOpponent()); });
     document.getElementById('pick-advanced').addEventListener('click', function () { newMatch('advanced', readNames(), readOpponent()); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="opponent"]'), function (el) {

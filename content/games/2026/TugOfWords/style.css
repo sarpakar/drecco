@@ -10,6 +10,9 @@
   --yellow: #f2c94c;
   --green: #6fbf73;
   --white: #ffffff;
+  --race: #2e9e5b;
+  --grab: #7b4fc9;
+  --tug: #d9731a;
 }
 
 * { box-sizing: border-box; }
@@ -55,15 +58,15 @@ button { font-family: inherit; cursor: pointer; }
 }
 .name input:focus { outline: none; border-color: var(--yellow); }
 
-.modes { display: flex; gap: 30px; }
+.modes { display: flex; gap: 24px; }
 .mode-card {
   flex: 1; text-align: left; background: var(--white); color: var(--ink); border: 4px solid transparent;
-  border-radius: 20px; padding: 30px 32px; display: flex; flex-direction: column; gap: 10px; min-height: 330px;
+  border-radius: 20px; padding: 26px 26px; display: flex; flex-direction: column; gap: 10px; min-height: 340px;
 }
 .mode-card:hover, .mode-card:focus { border-color: var(--yellow); outline: none; }
-.mode-title { font-family: Arial, sans-serif; font-size: 44px; font-weight: bold; }
+.mode-title { font-family: Arial, sans-serif; font-size: 38px; font-weight: bold; }
 .mode-sub { font-size: 20px; color: var(--muted); }
-.mode-rules { font-size: 22px; line-height: 1.35; flex: 1; }
+.mode-rules { font-size: 20px; line-height: 1.35; flex: 1; }
 .mode-go {
   align-self: flex-start; background: var(--ink); color: var(--white); font-size: 22px; font-weight: bold;
   padding: 12px 26px; border-radius: 12px;
@@ -76,7 +79,10 @@ button { font-family: inherit; cursor: pointer; }
   padding: 0 36px; background: var(--ink); color: var(--white);
 }
 .brand { font-family: Arial, sans-serif; font-size: 32px; font-weight: bold; display: flex; align-items: center; gap: 16px; }
-.badge { font-family: Calibri, Arial, sans-serif; font-size: 18px; padding: 5px 14px; border-radius: 20px; background: var(--white); color: var(--ink); }
+.badge { font-family: Arial, sans-serif; font-size: 20px; font-weight: bold; padding: 5px 0; color: var(--white); }
+.badge.mode-race { color: #5cc98a; }
+.badge.mode-simple { color: #b39af0; }
+.badge.mode-advanced { color: #f2a65e; }
 .progress { font-size: 22px; color: #dcdce6; }
 .ghost { background: transparent; color: var(--white); border: 2px solid #6a6a86; border-radius: 10px; font-size: 18px; padding: 8px 18px; }
 .ghost:hover { border-color: var(--yellow); }
@@ -198,3 +204,10 @@ button { font-family: inherit; cursor: pointer; }
 .log-table td { padding: 4px 8px; border-bottom: 1px solid #e4e4ec; }
 .log-table tr.log-pass td { background: #fafafc; }
 .log-muted { color: var(--muted); font-weight: normal; }
+
+/* Letter Race */
+.green-text, .race-text { color: var(--race); }
+.grab-text { color: var(--grab); }
+.tug-text { color: var(--tug); }
+.pof { font-size: 32px; color: var(--muted); }
+.last-turn { font-family: Arial, sans-serif; font-weight: bold; font-size: 22px; color: var(--white); background: var(--ink); padding: 6px 14px; border-radius: 10px; }

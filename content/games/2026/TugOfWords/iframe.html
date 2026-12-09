@@ -12,7 +12,7 @@
     <!-- ===== Menu ===== -->
     <section id="menu" class="screen">
       <h1 class="logo">Tug of Words</h1>
-      <p class="tagline">One shared word. Change one letter at a time. Two ways to play.</p>
+      <p class="tagline">One shared word. Change one letter at a time. Three ways to play.</p>
 
       <div class="names">
         <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Red"></label>
@@ -26,18 +26,25 @@
       </div>
 
       <div class="modes">
+        <button class="mode-card" id="pick-race" type="button">
+          <span class="mode-title race-text">Letter Race</span>
+          <span class="mode-sub">First to collect your letters</span>
+          <span class="mode-rules">Get each letter of your target into the word. Once a letter is in the word after
+            your move, it's yours to keep. First to collect them all wins.</span>
+          <span class="mode-go">Play Letter Race</span>
+        </button>
         <button class="mode-card" id="pick-simple" type="button">
-          <span class="mode-title red-text">Letter Grab</span>
+          <span class="mode-title grab-text">Letter Grab</span>
           <span class="mode-sub">Collect your letters</span>
-          <span class="mode-rules">Get your target's letters into the word, anywhere. After each of your moves, score
-            1 point for every one of your letters in the word. Most points after 10 moves each wins.</span>
+          <span class="mode-rules">After each of your moves, score 1 point for every one of your target's letters
+            in the word. Most points after 10 moves each wins.</span>
           <span class="mode-go">Play Letter Grab</span>
         </button>
         <button class="mode-card" id="pick-advanced" type="button">
-          <span class="mode-title blue-text">Word Tug</span>
+          <span class="mode-title tug-text">Word Tug</span>
           <span class="mode-sub">Turn the word into yours</span>
-          <span class="mode-rules">Turn the word into your target word. After 10 moves each, whoever is fewer letters
-            away wins. A match is two games with seats swapped.</span>
+          <span class="mode-rules">Turn the word into your target word. After 10 moves each, whoever is fewer
+            letters away wins. A match is two games with seats swapped.</span>
           <span class="mode-go">Play Word Tug</span>
         </button>
       </div>
