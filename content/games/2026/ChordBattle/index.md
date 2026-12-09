@@ -44,10 +44,17 @@ Nothing scores during play. When the last bridge is placed, each bridge scores f
 **two pieces touching it** are in harmony (or are equal, +1). A later bridge can break your chord, or
 finish one for someone else, right up to the final move.
 
+## The finale
+
+When the last bridge is placed, each player's harmonies play in turn (player 1 first) and light up on the
+string while their total counts up. In Chord Collector you hear every harmony collected during the game;
+in Chord Breaker, only the chords still ringing at the end. Press **Skip** to go straight to the results.
+
 ## Fairness
 
 - With 2 players, turns go in **snake order**: the first player places one bridge, then each player places
-  two in a row.
+  two in a row, and the first player places the last one. Choose **Quick** (4 bridges each:
+  A · BB · AA · BB · A) or **Long** (6 bridges each: A · BB · AA · BB · AA · BB · A).
 - String lengths are grouped as **Apprentice**, **Adept** and **Master**, and every stone layout was
   checked to keep strong players within about a point of each other.
 
@@ -58,9 +65,11 @@ finish one for someone else, right up to the final move.
 - **Preview**: *Off* (reckon in your head), *Split*, or *Split + points*. Switching **Kid
   friendly** on also turns on the full preview. It's on by default; switch it off to read the lore in
   its grown-up form.
-- **♪ On / Off** mutes every sound in the game, including the harmony samples.
+- Tap a letter of the **CHORD BATTLE** title to hear its note.
+- Sound: pick a palette in step 4 of the setup. During play, the sound switch and palette sit under the
+  harmonies card. **♪ On / Off** mutes every sound in the game, including the harmony samples.
   If you open the game in the popup window, the popup and this page stay in step (sound setting and
   the game itself).
 
-Fonts: Cormorant Garamond and Inter (SIL Open Font License, see `fonts/`). All sounds are synthesised
+Fonts: Bungee, Nunito, Cormorant Garamond and Inter (SIL Open Font License, see `fonts/`). All sounds are synthesised
 in the browser.

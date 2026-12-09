@@ -22,7 +22,7 @@ html{background:var(--deep);overflow-x:clip}
 body{margin:0;color:var(--star);font:16px/1.55 var(--sans);font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;overflow-x:clip;min-height:100vh;
  background:radial-gradient(ellipse at 50% 30%,#18204a 0%,var(--night) 55%,var(--deep) 100%) fixed}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 40px}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 24px}
 h1,h2,h3{font-variant-numeric:lining-nums;font-family:var(--serif);font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,5vw,52px)}h2{font-size:30px}h3{font-size:22px}
 p{margin:0}
@@ -212,14 +212,64 @@ select{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border-radius:
 table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 footer{margin-top:28px}
-.step{display:flex;align-items:center;gap:12px;margin-top:24px}
+.sndstep{flex-wrap:wrap}
+.sndpick{display:flex;gap:8px;align-items:center;flex:1;min-width:0;margin-left:6px}
+.sndpick select{min-height:40px;font-size:14px;flex:1;min-width:0;padding:0 8px}
+.sndpick label,.sndbar label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);flex:1 1 150px}
+.sndpick .sndTog{flex:none}
+.sndbar{margin-top:12px;padding:8px 14px;display:flex;gap:10px;align-items:center}
+.sndbar select{flex:1;min-width:0;padding:0 8px}
+.sndbar select{min-height:38px;font-size:14px}
+.sndbar .sndTog{min-height:38px;flex:none}
+.stepn.s4{background:var(--M6)}
+.players.many{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.players.many .pl{padding:10px 12px;flex-direction:column;align-items:stretch;gap:2px}
+.players.many .pl>div:last-child{display:flex;justify-content:space-between;align-items:baseline;text-align:left!important}
+.players.many .pl .nm{font-size:19px}.players.many .pl .sc{font-size:30px}.players.many .pl .note{font-size:11px}
+/* finale */
+.finale{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;width:min(1180px,calc(100% - 40px));display:flex;align-items:center;gap:16px;padding:10px 16px;border-radius:22px;background:rgba(11,16,38,.95);border:2px solid var(--pc);box-shadow:0 0 34px 6px color-mix(in srgb,var(--pc) 40%,transparent)}
+.fname{font-family:var(--head);font-weight:900;font-size:21px;line-height:1.1;white-space:nowrap}
+.fchips{flex:1;display:flex;flex-wrap:wrap;gap:6px 8px;min-height:44px;align-items:center}
+.fchip{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.fchip .chip{font-size:14px;padding:2px 10px 2px 6px}.fchip .chip .r{font-size:17px}
+.fchip small{font-size:11px;color:var(--mute)}
+.ftot{font-family:var(--head);font-weight:900;font-size:44px;min-width:64px;text-align:right;line-height:1}
+.fskip{min-height:36px;padding:0 12px;font-size:13px;flex:none}
+.fring{position:absolute;width:52px;height:52px;border-radius:50%;border:3px solid;pointer-events:none;z-index:3;box-shadow:0 0 20px 5px currentColor,inset 0 0 12px currentColor}
+@media(prefers-reduced-motion:no-preference){
+ .finale.pop{animation:finIn .5s cubic-bezier(.3,1.5,.5,1)}
+ @keyframes finIn{from{opacity:0;transform:translate(-50%,-16px) scale(.92)}}
+ .fchip{animation:chipIn .5s cubic-bezier(.3,1.8,.5,1)}
+ @keyframes chipIn{from{opacity:0;transform:translateY(-22px) scale(.4) rotate(-10deg)}}
+ .ftot.bump{animation:bump .4s cubic-bezier(.3,1.8,.5,1)}
+ @keyframes bump{40%{transform:scale(1.35)}}
+ .fring{animation:fring .9s ease-out both}
+ @keyframes fring{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:.35}}}
+/* headings, names and scores: Nunito Black (round, friendly); the quote keeps the serif */
+:root{--head:'Nunito',var(--sans)}
+h2,h3,.stylecard b,.opt b,.pl .nm,.pl .sc,#turnTitle,.gp .gt,.total,.banner .big{font-family:var(--head);font-weight:900;letter-spacing:0}
+h2{font-size:28px}h3{font-size:20px}.stylecard b{font-size:22px}.pl .nm{font-size:24px}.pl .sc{font-size:40px}
+.stepn.s2{background:var(--fif)}.stepn.s3{background:var(--fou)}
+/* title: chunky letters, each in a harmony colour with a 3-D block edge; they bob in a slow wave and jump when tapped */
+#title{font-family:'Bungee',var(--sans);font-weight:400;font-size:clamp(40px,5.4vw,62px);line-height:1.05;letter-spacing:.02em;display:flex;flex-wrap:wrap;gap:0 .32em;cursor:default;user-select:none}
+#title .tw{display:inline-flex}
+#title .tl{display:inline-block;color:var(--c);cursor:pointer;
+ text-shadow:0 2px 0 color-mix(in srgb,var(--c) 70%,#000),0 4px 0 color-mix(in srgb,var(--c) 55%,#000),0 6px 0 color-mix(in srgb,var(--c) 40%,#000),0 8px 0 color-mix(in srgb,var(--c) 28%,#000),0 12px 18px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ #title .tl{animation:tIn .6s cubic-bezier(.3,1.6,.5,1) both,tBob 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*55ms),calc(var(--i)*-.22s + .8s)}
+ #title .tl.pluck{animation:tPluck .5s cubic-bezier(.3,1.8,.5,1)}
+ @keyframes tIn{from{opacity:0;transform:translateY(-26px) scale(.6) rotate(-8deg)}}
+ @keyframes tBob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-2deg)}75%{transform:translateY(2px) rotate(1.5deg)}}
+ @keyframes tPluck{30%{transform:translateY(-14px) scale(1.18) rotate(-6deg)}60%{transform:translateY(2px) scale(.96)}}}
+body.playing #title{font-size:34px}
+.step{display:flex;align-items:center;gap:12px;margin-top:14px}
 .step:first-of-type{margin-top:18px}
 .stepn{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--oct);color:var(--night);font-weight:700;font-size:15px}
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.stylecard{min-height:96px;padding:14px 16px;gap:6px;justify-content:flex-start}
+.stylecard{min-height:84px;padding:14px 16px;gap:6px;justify-content:flex-start}
 .stylecard b{font-size:26px}
 .stylecard span{font-size:13.5px;line-height:1.4}
-.more{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .more summary{cursor:pointer;font-weight:600;list-style:none}
 .more summary::-webkit-details-marker{display:none}
 .more summary::before{content:'▸ ';color:var(--mute)}
@@ -233,14 +283,16 @@ body.playing .lore{display:none}
 .legend{margin-top:12px;padding:12px 14px}
 .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.lchip{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:10px;border:1.5px solid currentColor;background:rgba(11,16,38,.6);font-size:13px;text-align:left}
-.lchip .r{font-family:var(--serif);font-weight:700;font-size:17px;flex:none}
-.lchip .nm{color:var(--star);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lchip b{flex:none}
+.lchip{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:10px;border:1.5px solid currentColor;background:currentColor;font-size:13px;text-align:left;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .2s}
+.lchip:hover{transform:translateY(-1px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 14px 2px currentColor}
+.lchip:active{transform:translateY(1px)}
+.lchip .r{font-family:var(--serif);font-weight:700;font-size:17px;flex:none;color:var(--night)}
+.lchip .nm{color:var(--night);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lchip b{flex:none;color:var(--night);font-weight:800}
 /* Dr Ecco frame (1280 wide): during play the header folds into one line and the quote rests, so the string and preview fit */
 body.playing .top{display:block;margin-bottom:16px}
 body.playing .top>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:center}
-body.playing .top h1{font-size:38px;grid-column:1}
+body.playing .top h1{grid-column:1}
 body.playing .top .sub{grid-column:1;font-size:14px}
 body.playing .top .row{grid-column:2;grid-row:1/span 2;margin-top:0!important;justify-content:flex-end}
 body.playing .mist{display:none}
@@ -252,7 +304,7 @@ body.playing .mist{display:none}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1 id="title">Chord Battle</h1>
+      <h1 id="title" aria-label="Chord Battle">Chord Battle</h1>
       <p class="sub" id="subline">A game of bridges, ratios and ringing strings for 2 to 4 players.</p>
       <p class="lore" id="lore"></p>
       <div class="row" style="margin-top:16px">
@@ -272,16 +324,18 @@ body.playing .mist{display:none}
       <div class="step"><span class="stepn">1</span><h3>Who’s playing?</h3></div>
       <div class="choice" id="pChoice" role="group" aria-label="Number of players"></div>
       <div class="names" id="names"></div>
-      <div class="step"><span class="stepn">2</span><h3>Pick a play style</h3></div>
+      <div class="step"><span class="stepn s2">2</span><h3>Pick a play style</h3></div>
       <div class="styles" role="group" aria-label="Play style">
         <button class="opt stylecard" data-rule="classic"><b>Chord Collector</b><span>Score the moment you make a harmony. Your points are safe: no one can take them.</span></button>
         <button class="opt stylecard" data-rule="chords"><b>Chord Breaker</b><span>Everything is scored after the last bridge, so you can break your rival’s chords.</span></button>
       </div>
       <p class="note" style="margin-top:8px" id="ruleNote"></p>
-      <div id="tierBox"><div class="step"><span class="stepn">3</span><h3>Pick your harmonies</h3></div>
+      <div id="tierBox"><div class="step"><span class="stepn s3">3</span><h3>Pick your harmonies</h3></div>
       <div class="seg" role="group" aria-label="Harmonies" style="margin-top:10px"><button data-tier="simple">Simple · 3</button><button data-tier="pyth">Pythagorean · 7</button><button data-tier="all">Everything · 11</button></div>
       <p class="note" style="margin-top:8px" id="tierNote"></p></div>
-      <div class="row" style="margin-top:24px">
+      <div class="step sndstep"><span class="stepn s4" id="sndStepN">4</span><h3>Pick a sound</h3>
+        <div class="sndpick"><select data-set="vibe" aria-label="Sound palette" class="palTip"></select><select data-set="scale" aria-label="After each harmony" title="What plays after each harmony"></select><button class="ghostbtn sndTog" type="button">♪ On</button></div></div>
+      <div class="row" style="margin-top:16px">
         <button class="primary" id="startBtn">Begin the match</button>
       </div>
       <details class="more" id="moreOpts">
@@ -341,6 +395,7 @@ body.playing .mist{display:none}
       <section>
         <div class="players" id="players"></div>
         <div class="card legend" id="legend" aria-label="Harmonies and their points"></div>
+        <div class="card sndbar" aria-label="Sound"><span class="tlab" style="margin:0">Sound</span><button class="ghostbtn sndTog" type="button">♪ On</button><select data-set="vibe" aria-label="Sound palette" class="palTip"></select><select data-set="scale" aria-label="After each harmony" title="What plays after each harmony"></select></div>
         <details class="card" style="margin-top:12px">
           <summary style="cursor:pointer">Record of bridges</summary>
           <ol class="log" id="log"></ol>
@@ -359,10 +414,10 @@ body.playing .mist{display:none}
 /* ================= tested settings (exact solver: see project docs) ================= */
 const CONFIG = /*CONFIG*/{"2":{"bridges":{"4":{"lengths":{"58":"a","64":"b","62":"c"},"turns":8,"label":"Quick"},"5":{"lengths":{"64":"a","59":"a","58":"b","62":"b","53":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"51":"a","52":"a","55":"a","58":"a","48":"b","64":"b","68":"b","66":"c","53":"c","62":"c"},"turns":12,"label":"Long"}},"note":""},"3":{"bridges":{"3":{"lengths":{"48":"a","52":"b"},"turns":9,"label":"Quick"},"4":{"lengths":{"53":"a","51":"a","52":"b","61":"b","66":"c","68":"c"},"turns":12,"label":"Standard"},"5":{"lengths":{"66":"a","52":"a","68":"a","63":"b","53":"b","61":"c","62":"c"},"turns":15,"label":"Long"}},"note":"With more players each of you plans fewer moves ahead, so strategy is a little gentler than in the duel."},"4":{"bridges":{"3":{"lengths":{"68":"a","67":"b"},"turns":12,"label":"Standard"}},"note":"With more players each of you plans fewer moves ahead, so strategy is a little gentler than in the duel."}}/*END*/;
 /* Chord Collector, 2 players: fair layouts per harmony set under snake order (exact perfect play within 1 point, equal-halves unison, 2026-12-08) */
-const CLCONFIG=/*CLCONFIG*/{"simple":{"2":{"bridges":{"5":{"lengths":{"56":"a","48":"a","52":"b","68":"b","60":"c","64":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"56":"a","52":"a","64":"b","48":"b","68":"c","60":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}},"pyth":{"2":{"bridges":{"5":{"lengths":{"48":"a","52":"a","56":"b","68":"b","60":"c","64":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"48":"a","52":"a","64":"b","60":"b","56":"c","68":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}},"all":{"2":{"bridges":{"5":{"lengths":{"56":"a","48":"a","52":"b","60":"b","64":"c","68":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"48":"a","56":"a","64":"b","68":"b","52":"c","60":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}}}/*ENDCL*/;
-const CLSTONES=/*CLSTONES*/{"simple":{"2":{"5":{"56":[[8],[25,41],[16,26],[44],[47],[13,23],[31],[9],[27],[24,53]],"48":[[8,18],[23,43],[8,13],[30,45],[22],[35,39],[16],[10,33],[10,23],[3,25]],"52":[[25,34],[37,46],[8,25],[22,26],[22,48],[34],[8,35],[27,35],[37,43],[27,29]],"68":[[4,27],[4,20],[11],[37,60],[33,42],[51],[11,20],[43],[39],[3,6]],"60":[[58],[22],[36],[51],[3],[54],[10,35],[6,43],[30],[50]],"64":[[33,35],[46],[12],[39,45],[61],[12,60],[39,44],[52],[6,58],[46,48]]},"6":{"56":[[18,54],[10],[40],[53],[45],[3,22],[8,38],[8,51],[41],[24,43]],"52":[[8,13],[7,42],[16,36],[32],[20,30],[45,46],[31,40],[45],[37],[4]],"64":[[46],[38,58],[18,59],[29],[61],[24,25],[18],[33,51],[20,31],[8,54]],"48":[[9],[24,35],[37,45],[15,45],[33],[24,29],[11,30],[18,28],[8],[24]],"68":[[24,41],[15,55],[58],[35,47],[10,66],[8,53],[32],[41],[53],[39,51]],"60":[[5,27],[20,23],[30,46],[2,38],[25,58],[32,39],[14,42],[9],[10],[40,43]]}}},"pyth":{"2":{"5":{"48":[[8,18],[23,43],[8,13],[30,45],[5,29],[22],[35,39],[24,39],[10,33],[18,22]],"52":[[28],[25,34],[25],[30,41],[5],[22,26],[7,22],[22,48],[39,45],[7,46]],"56":[[13,35],[8],[52],[16,26],[23,41],[31],[32],[43,53],[10],[5,44]],"68":[[4,27],[20],[60,63],[3,45],[51],[2,5],[43],[28],[47,60],[41,62]],"60":[[45,58],[30],[36],[8,36],[35],[10,35],[33,38],[2,10],[27,35],[56]],"64":[[57],[21],[8,51],[14,52],[60],[8,48],[32],[12],[53],[48]]},"6":{"48":[[41],[24,35],[14,37],[7,9],[33],[4],[24,29],[20],[2,44],[35]],"52":[[8,13],[50],[7,42],[5,30],[32],[7,22],[48],[20,30],[45,46],[15,36]],"64":[[22],[37,51],[38,58],[26,40],[29],[21,41],[21,51],[14],[16,57],[50,52]],"60":[[5,27],[30,46],[14,42],[40],[12],[4,51],[6,36],[7,15],[38,49],[11,18]],"56":[[8],[18,54],[10],[42,43],[31],[40],[8,9],[30],[26,45],[20]],"68":[[15,55],[58],[7,47],[10,66],[8,53],[8,20],[63],[14,45],[3,45],[36]]}}},"all":{"2":{"5":{"56":[[38],[47],[19,30],[32],[8],[31],[40],[32,40],[22,33],[25]],"48":[[23,43],[8,13],[10,33],[25,45],[15,19],[22,33],[25,43],[32,41],[15,17],[10,37]],"52":[[25,34],[21],[31,46],[30,41],[22,26],[7,22],[22,48],[49],[10,31],[50]],"60":[[36],[8,36],[16],[3],[54],[10,35],[27,35],[24],[23,50],[12]],"64":[[21],[14,52],[60],[9],[8,48],[39,45],[24],[20,49],[2,27],[24,55]],"68":[[4,27],[4,20],[20],[3,45],[51],[11,20],[2,5],[43],[12,61],[4,63]]},"6":{"48":[[38],[15,45],[4],[24,29],[31,33],[20],[4,28],[30],[22],[27]],"56":[[42,43],[31],[47],[40],[38],[45],[8,51],[19,26],[19,51],[35]],"64":[[22],[55],[18,59],[26,40],[29],[5,52],[22,32],[5],[9,53],[2,27]],"68":[[15,55],[35,47],[7,47],[10,66],[42,46],[8,53],[29],[47],[52],[59]],"52":[[31],[11,13],[7,42],[16,36],[27,43],[8],[10],[7,25],[41,45],[32]],"60":[[5,27],[4],[30,46],[2,38],[25,58],[8,39],[14,42],[5,54],[13,33],[28,42]]}}}}/*ENDCLSTONES*/;
-const CHCONFIG = /*CHCONFIG*/{"all":{"2":{"bridges":{"5":{"lengths":{"52":"a","68":"a","48":"b","56":"b","64":"c","60":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"68":"a","60":"a","64":"b","48":"b","56":"c","52":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}},"simple":{"2":{"bridges":{"5":{"lengths":{"52":"a","60":"a","64":"b","56":"b","48":"c","68":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"56":"a","48":"a","60":"b","64":"b","68":"c","52":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}},"pyth":{"2":{"bridges":{"5":{"lengths":{"52":"a","56":"a","64":"b","68":"b","60":"c","48":"c"},"turns":10,"label":"Standard"},"6":{"lengths":{"56":"a","52":"a","48":"b","64":"b","68":"c","60":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}}}/*ENDCH*/;
-const CHSTONES = /*CHSTONES*/{"all":{"2":{"5":{"52":[[21],[9,22],[2,11],[37,42],[37],[3,12]],"68":[[37,64],[4,27],[9],[3,45],[43],[28],[34],[22,37],[13,66]],"48":[[34],[24,39],[11,24],[46],[31],[7],[37,41],[34,40],[32,39],[36]],"56":[[21,53],[18,39],[40,53],[47],[6],[18,40],[35,39],[45],[6,22],[43,53]],"64":[[47],[21],[19],[56],[9],[46],[12,60],[54],[27]],"60":[[22],[39],[54],[41,52],[33,47],[2,10],[14,58],[15,32],[32,43]]},"6":{"68":[[24,41],[7,47],[42,46],[5,9],[8,20],[60],[46,60],[5,17],[21,51]],"60":[[13],[26],[20,23],[34,47],[12],[7,15],[26,32]],"64":[[18,59],[26,40],[29],[24,25],[19],[5],[2,24],[5,33]],"48":[[31],[2],[24,35],[33],[4],[24,29],[29],[22,42],[4,43],[16,28]],"56":[[18,54],[31],[40],[38],[8,38],[41],[4,9],[6,16],[33],[6]],"52":[[48],[6,47],[20,33],[23,28],[3,27],[11,46],[14,34],[4,19],[16,42],[2,10]]}}},"simple":{"2":{"5":{"52":[[9],[28],[21],[12,44],[25],[37,46],[29],[8,25],[31,46],[30,41]],"60":[[58],[45,58],[30],[20,31],[51],[11],[35],[16],[3],[54]],"64":[[57],[47],[19],[8,51],[33,35],[14,52],[56],[60],[9],[46]],"56":[[13,35],[8],[20,39],[21,53],[18,39],[25,41],[52],[16,26],[31,43],[44]],"48":[[8,18],[23,43],[34],[30,45],[29,45],[22],[37],[24,39],[16],[10,33]],"68":[[37,64],[4,20],[11],[37,60],[33,42],[9],[3,45],[51],[11,20],[2,5]]},"6":{"56":[[10],[51],[37],[8,9],[30],[26,45],[3,22],[20],[19,26],[6,16]],"48":[[41],[9],[24,35],[14,37],[7,9],[37,45],[15,45],[33],[24,29],[29]],"60":[[23],[5,27],[42,43],[40,48],[20,23],[30,46],[32,39],[34,47],[40],[5,54]],"64":[[34,50],[37,51],[55],[46],[38,58],[18,59],[29],[22,32],[44],[12,21]],"68":[[39],[38,42],[24,41],[15,55],[2,65],[35,47],[3,54],[7,47],[31],[10,66]],"52":[[18],[31],[7,42],[16,36],[27,43],[10],[5,30],[16],[7,22],[7,25]]}}},"pyth":{"2":{"5":{"52":[[37,46],[8,25],[9,22],[10,21],[8,35],[46],[19],[37,42],[14,48],[3,41]],"56":[[20,39],[18,39],[44],[7,18],[23,41],[43,45],[19,30],[31],[53],[35,39]],"64":[[22,49],[47],[14,52],[56],[9],[46],[8,48],[61],[12,60],[29]],"68":[[11],[19,38],[20],[33,42],[9],[3,45],[11,20],[53],[33,50],[34]],"60":[[45,58],[36],[20,31],[16],[10,35],[33,47],[22,26],[35,55],[14,58],[23,31]],"48":[[18],[17,33],[10,33],[10,23],[29,35],[22,41],[38],[27]]},"6":{"56":[[42,43],[45],[3,22],[20],[8,38],[19,26],[8,47],[4,20],[2]],"52":[[18],[31],[16,36],[8],[5,30],[32],[16],[7,22],[36,43],[6,47]],"48":[[41],[2],[24,35],[3],[15,45],[33],[4],[24,29],[11,30],[14]],"64":[[34,50],[22],[37,51],[18,59],[6],[12,21],[5],[4,6],[5,33],[33,48]],"68":[[45],[24,41],[7,47],[31],[8,53],[17,18],[17,35],[43,60],[34,48],[41]],"60":[[40,48],[2,14],[40],[4,51],[44],[55],[39],[8,12],[20,44],[10,32]]}}}}/*ENDCHSTONES*/;   // fair layouts for chords mode: {P:{B:{n:[[stones],...]}}}
+const CLCONFIG=/*CLCONFIG*/{"simple":{"2":{"bridges":{"4":{"lengths":{"68":"a","48":"a","52":"b","56":"b","60":"c","64":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"56":"a","52":"a","64":"b","48":"b","68":"c","60":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}},"pyth":{"2":{"bridges":{"4":{"lengths":{"64":"a","60":"a","52":"b","68":"b","48":"c","56":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"48":"a","52":"a","64":"b","60":"b","56":"c","68":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}},"all":{"2":{"bridges":{"4":{"lengths":{"60":"a","52":"a","68":"b","48":"b","64":"c","56":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"48":"a","56":"a","64":"b","68":"b","52":"c","60":"c"},"turns":12,"label":"Long"}},"note":"Harmony sets in \u201cChord Collector\u201d are tuned for 2 players; 3\u20134 players use the original three."}}}/*ENDCL*/;
+const CLSTONES=/*CLSTONES*/{"simple":{"2":{"6":{"56":[[18,54],[10],[40],[53],[45],[3,22],[8,38],[8,51],[41],[24,43]],"52":[[8,13],[7,42],[16,36],[32],[20,30],[45,46],[31,40],[45],[37],[4]],"64":[[46],[38,58],[18,59],[29],[61],[24,25],[18],[33,51],[20,31],[8,54]],"48":[[9],[24,35],[37,45],[15,45],[33],[24,29],[11,30],[18,28],[8],[24]],"68":[[24,41],[15,55],[58],[35,47],[10,66],[8,53],[32],[41],[53],[39,51]],"60":[[5,27],[20,23],[30,46],[2,38],[25,58],[32,39],[14,42],[9],[10],[40,43]]},"4":{"48":[[19,37],[9,34],[35],[45],[3],[13],[36,39],[3,35]],"52":[[14,45],[14,35],[6,31],[20,37],[24,44],[15,31],[18,34],[32],[4,39],[20,43]],"56":[[28],[15,45],[10,50],[25,39],[18],[6,54],[7],[46],[9,52],[15,35]],"60":[[9],[29,48],[2,17],[51],[2,48],[15,47],[3,55],[48,56],[7,45],[36,38]],"64":[[11,39],[10,34],[30],[30,50],[12,46],[39,45],[12,51],[27],[20],[48]],"68":[[28,35],[17],[51,55],[12,20],[43,62],[22,53],[38],[3],[65],[10]]}}},"pyth":{"2":{"6":{"48":[[41],[24,35],[14,37],[7,9],[33],[4],[24,29],[20],[2,44],[35]],"52":[[8,13],[50],[7,42],[5,30],[32],[7,22],[48],[20,30],[45,46],[15,36]],"64":[[22],[37,51],[38,58],[26,40],[29],[21,41],[21,51],[14],[16,57],[50,52]],"60":[[5,27],[30,46],[14,42],[40],[12],[4,51],[6,36],[7,15],[38,49],[11,18]],"56":[[8],[18,54],[10],[42,43],[31],[40],[8,9],[30],[26,45],[20]],"68":[[15,55],[58],[7,47],[10,66],[8,53],[8,20],[63],[14,45],[3,45],[36]]},"4":{"48":[[45],[23],[3],[6],[29,40],[35],[13],[9,34]],"52":[[24,44],[15,31],[18,34],[47],[28],[16],[14,45],[6,31],[32],[4,39]],"56":[[28],[6,54],[7],[46],[10,50],[19,29],[4],[2,14],[6],[15,45]],"60":[[8],[29,48],[2,17],[2,48],[3,55],[48,56],[45,47],[24,34],[4,28],[15,47]],"64":[[12,51],[7,48],[48],[10,34],[42,61],[30,50],[3,57],[32]],"68":[[17],[56,64],[42],[12,20],[49],[7,47],[28,41],[21],[15,64],[38]]}}},"all":{"2":{"6":{"48":[[38],[15,45],[4],[24,29],[31,33],[20],[4,28],[30],[22],[27]],"56":[[42,43],[31],[47],[40],[38],[45],[8,51],[19,26],[19,51],[35]],"64":[[22],[55],[18,59],[26,40],[29],[5,52],[22,32],[5],[9,53],[2,27]],"68":[[15,55],[35,47],[7,47],[10,66],[42,46],[8,53],[29],[47],[52],[59]],"52":[[31],[11,13],[7,42],[16,36],[27,43],[8],[10],[7,25],[41,45],[32]],"60":[[5,27],[4],[30,46],[2,38],[25,58],[8,39],[14,42],[5,54],[13,33],[28,42]]},"4":{"48":[[23],[3,35],[27],[35],[7,36],[13],[21],[19,37],[6],[29,40]],"52":[[18,34],[32],[15,31],[11],[6,31],[4,39],[31],[47],[38],[41]],"56":[[18],[6,54],[7],[46],[9,52],[19,29],[38,47],[28],[9,34],[32,35]],"60":[[8],[15,47],[48,56],[45,47],[24,34],[11,37],[7,45],[36,38],[25,29]],"64":[[39,45],[12,51],[11,39],[32],[10,34],[30,50],[7,48],[3,57],[20],[42]],"68":[[56,64],[7,47],[28,41],[42],[22,53],[21],[49],[15,64],[28,35],[11,27]]}}}}/*ENDCLSTONES*/;
+const CHCONFIG = /*CHCONFIG*/{"all":{"2":{"bridges":{"4":{"lengths":{"64":"a","60":"a","52":"b","56":"b","68":"c","48":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"68":"a","60":"a","64":"b","48":"b","56":"c","52":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}},"simple":{"2":{"bridges":{"4":{"lengths":{"64":"a","48":"a","56":"b","60":"b","52":"c","68":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"56":"a","48":"a","60":"b","64":"b","68":"c","52":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}},"pyth":{"2":{"bridges":{"4":{"lengths":{"60":"a","48":"a","64":"b","68":"b","52":"c","56":"c"},"turns":8,"label":"Quick"},"6":{"lengths":{"56":"a","52":"a","48":"b","64":"b","68":"c","60":"c"},"turns":12,"label":"Long"}},"note":"\u201cChord Breaker\u201d is tuned for 2 players so far."}}}/*ENDCH*/;
+const CHSTONES = /*CHSTONES*/{"all":{"2":{"6":{"68":[[24,41],[7,47],[42,46],[5,9],[8,20],[60],[46,60],[5,17],[21,51]],"60":[[13],[26],[20,23],[34,47],[12],[7,15],[26,32]],"64":[[18,59],[26,40],[29],[24,25],[19],[5],[2,24],[5,33]],"48":[[31],[2],[24,35],[33],[4],[24,29],[29],[22,42],[4,43],[16,28]],"56":[[18,54],[31],[40],[38],[8,38],[41],[4,9],[6,16],[33],[6]],"52":[[48],[6,47],[20,33],[23,28],[3,27],[11,46],[14,34],[4,19],[16,42],[2,10]]},"4":{"48":[[13],[29,40],[45],[3],[21],[19],[36,39],[29],[23],[37]],"52":[[28],[11],[4,39],[41],[24,44],[31]],"56":[[9,52],[28],[18],[11],[15,45],[6,54],[7],[9,34],[32,35],[4]],"60":[[4,28],[2,17],[2,48],[11,37],[23],[48,56]],"64":[[41],[11,39],[7,40],[27],[2],[11,17],[48],[10,34],[42,61]],"68":[[43,62],[21],[11,52],[12,20],[65],[7,47],[17],[51,55],[49]]}}},"simple":{"2":{"6":{"56":[[10],[51],[37],[8,9],[30],[26,45],[3,22],[20],[19,26],[6,16]],"48":[[41],[9],[24,35],[14,37],[7,9],[37,45],[15,45],[33],[24,29],[29]],"60":[[23],[5,27],[42,43],[40,48],[20,23],[30,46],[32,39],[34,47],[40],[5,54]],"64":[[34,50],[37,51],[55],[46],[38,58],[18,59],[29],[22,32],[44],[12,21]],"68":[[39],[38,42],[24,41],[15,55],[2,65],[35,47],[3,54],[7,47],[31],[10,66]],"52":[[18],[31],[7,42],[16,36],[27,43],[10],[5,30],[16],[7,22],[7,25]]},"4":{"48":[[3],[19,37],[19],[37],[3,35],[35],[27],[45],[7,36],[13]],"52":[[14,35],[11],[8,18],[16],[20,37],[31],[38],[18],[24,44],[14,45]],"56":[[2,14],[15,45],[6,54],[10,50],[9,52],[15,35],[19,29],[4],[25,39],[11]],"60":[[58],[9],[2,17],[51],[15,47],[31],[11,37],[48,56],[24,34],[4,28]],"64":[[30,50],[39,45],[12,51],[7,40],[32],[30],[41],[11,39],[7,48],[27]],"68":[[42],[51,55],[21],[49],[11,27],[10],[57],[11,52],[28,41],[17]]}}},"pyth":{"2":{"6":{"56":[[42,43],[45],[3,22],[20],[8,38],[19,26],[8,47],[4,20],[2]],"52":[[18],[31],[16,36],[8],[5,30],[32],[16],[7,22],[36,43],[6,47]],"48":[[41],[2],[24,35],[3],[15,45],[33],[4],[24,29],[11,30],[14]],"64":[[34,50],[22],[37,51],[18,59],[6],[12,21],[5],[4,6],[5,33],[33,48]],"68":[[45],[24,41],[7,47],[31],[8,53],[17,18],[17,35],[43,60],[34,48],[41]],"60":[[40,48],[2,14],[40],[4,51],[44],[55],[39],[8,12],[20,44],[10,32]]},"4":{"48":[[3],[29,40],[27],[35],[19],[36,39],[6],[37],[23],[13]],"52":[[18,34],[24,44],[4,39],[8,18],[16],[15,31],[11],[28]],"56":[[18],[32,35],[4],[7],[9,34],[19,29],[15,45],[9,52],[11],[6]],"60":[[2],[36,38],[8],[2,17],[51],[3,55],[7,45],[45,47],[58],[11,37]],"64":[[30,50],[12,46],[7,40],[42,61],[41],[3,57],[48],[10,34],[42],[30]],"68":[[28,41],[42],[51,55],[11,27],[43,62],[38],[57],[11,52],[56,64],[12,20]]}}}}/*ENDCHSTONES*/;   // fair layouts for chords mode: {P:{B:{n:[[stones],...]}}}
 const CHX = /*CHX*/0/*ENDCHX*/;   // extra bridge for the opener in chords mode
 /* Chords at the end: eleven harmonies plus equal pieces. Points follow rarity (a p:q pair needs a combined length divisible by p+q),
    tuned with the search engines (2:1 lowered to +2). */
@@ -483,12 +538,12 @@ function stonesFor(g){
   const sp=x=>Math.max(...x.a)-Math.min(...x.a),m=Math.min(...pool.map(sp));const c=pool.filter(x=>sp(x)<=m+1e-6);
   return c[Math.floor(Math.random()*c.length)].s.slice();
 }
-function newMatch(){
+function newMatch(){stopFinale();
   S={v:6,tier:(setup.rule==='chords'||setup.P===2)?setup.tier:null,snake:setup.P===2,baseGames:setupMatch()==='one'?1:setup.P,rule:setup.rule,extra:setup.rule==='chords'?CHX:0,neigh:false,P:setup.P,B:setup.B,n:setup.n,names:setup.names.slice(0,setup.P).map((x,i)=>(x||NAMES[i]).slice(0,14)),colors:setup.colors.slice(0,setup.P),useStones:setup.custom?true:setup.stones,custom:setup.custom?setup.customStones.slice():null,deal:[],dealSpread:0,
      games:setupMatch()==='one'?1:setup.P,g:0,stones:[],bridges:[],log:[],scores:Array(setup.P).fill(0),totals:Array(setup.P).fill(0),results:[]};
   {const d=dealMatch();S.deal=d.deal;S.dealSpread=d.spread}S.stones=stonesFor(0);sel=hover=flash=null;errMsg=null;errCell=null;save();show('game');render();
 }
-function nextGame(extra){S.g++;if(extra)S.games++;S.bridges=[];S.log=[];S.scores=Array(S.P).fill(0);S.stones=stonesFor(S.g);flash=null;sel=null;save();render()}
+function nextGame(extra){stopFinale();S.g++;if(extra)S.games++;S.bridges=[];S.log=[];S.scores=Array(S.P).fill(0);S.stones=stonesFor(S.g);flash=null;sel=null;save();render()}
 const starter=()=>S.g%S.P;
 /* who places bridge number i of this game: strict rotation, or snake order (A · BB · AA · BB ...) in 2-player Chords */
 const moverAt=i=>S.snake?(starter()+((i+1)>>1)%2)%2:(starter()+i)%S.P;
@@ -514,7 +569,7 @@ function place(pos){
   if(e.ratio)newIdx.forEach(i=>lit[i]=e.ratio.css);
   flash={lit,e,who,newIdx,t:Date.now()};sel=null;errMsg=null;errCell=null;save();render();sound(e);
   setTimeout(()=>{if(S)render()},4100);
-  if(gameOver())setTimeout(endGame,1500);
+  if(gameOver())setTimeout(finale,1500);
 }
 function placeChord(pos,e,who){
   S.bridges.push({pos,owner:who});S.scores=tallies(S.n,cuts(),S.P);const ch=e.ch;
@@ -525,7 +580,47 @@ function placeChord(pos,e,who){
   if(ch.mine)newIdx.forEach(i=>lit[i]=ch.mine.css);
   flash={lit,e,who,newIdx,t:Date.now()};sel=null;errMsg=null;errCell=null;save();render();sound(e);
   setTimeout(()=>{if(S)render()},4100);
-  if(gameOver())setTimeout(endGame,1500);
+  if(gameOver())setTimeout(finale,1500);
+}
+/* ===== the finale: after the last bridge, each player's harmonies play in turn (player 1 first) and light up on the string.
+   Chord Collector replays every harmony collected during the game, in the order it was made;
+   Chord Breaker plays only the chords still ringing at the end, left to right. Skip jumps to the results. ===== */
+let fin=null,finT=[];
+function finaleItems(){
+  const per=S.names.map(()=>[]);
+  if(isChords())chordsOn(S.n,cuts()).forEach(c=>{if(c.h)per[c.owner].push({h:c.h,pos:c.pos,l:c.l,r:c.r})});
+  else{const set=clTier()?activeH(clTier()):RATIOS;
+    S.log.forEach(l=>{if(l.ratio){const h=set.find(r=>r.name===l.ratio);if(h)per[l.who].push({h,pos:l.pos,l:l.left,r:l.right})}
+      if(l.unis)per[l.who].push({h:{...EQUAL,pts:UNI.pts},pos:l.pos,l:l.left,r:l.right})})}
+  return per;
+}
+function stopFinale(){finT.forEach(clearTimeout);finT=[];fin=null;const f=$('finale');if(f)f.remove()}
+function finale(){
+  stopFinale();if(!S||!gameOver())return;
+  const per=finaleItems(),T=(fn,ms)=>finT.push(setTimeout(fn,ms)),STEP=soundOn?950:650;
+  const box=document.createElement('div');box.id='finale';box.className='finale';box.setAttribute('aria-live','polite');$('stagebox').appendChild(box);
+  let t=150;
+  S.names.forEach((nm,p)=>{
+    const items=per[p],col=C(p);
+    T(()=>{fin={pos:null,who:p,css:col};flash=null;box.style.setProperty('--pc',col);
+      box.innerHTML=`<div class="fname" style="color:${col}">${esc(nm)}’s<br>harmonies</div><div class="fchips"></div><div class="ftot" style="color:${col}">0</div><button class="ghostbtn fskip" type="button">Skip ▸</button>`;
+      box.querySelector('.fskip').onclick=()=>{stopFinale();flash=null;render();endGame()};
+      box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');render()},t);
+    t+=800;
+    if(!items.length){T(()=>{box.querySelector('.fchips').innerHTML='<span class="note">No harmonies this time.</span>'},t);t+=1000}
+    let run=0;
+    items.forEach(it=>{run+=it.h.pts;const total=run;
+      T(()=>{fin={pos:it.pos,who:p,css:it.h.css};
+        const lit={};piecesOf(S.n,cuts()).forEach((q,i)=>{if(q.b===it.pos||q.a===it.pos)lit[i]=it.h.css});
+        flash={lit,e:{pts:0,unis:[],nbrs:[],ratio:null},who:p,newIdx:[],t:Date.now()};
+        box.querySelector('.fchips').insertAdjacentHTML('beforeend',`<span class="fchip">${chordChip(it.h)}<small>${it.l} | ${it.r}</small></span>`);
+        const tot=box.querySelector('.ftot');tot.textContent=total;tot.classList.remove('bump');void tot.offsetWidth;tot.classList.add('bump');
+        if(audio()){const f=freqs([it.l,it.r]),lo=Math.min(...f),hi=Math.max(...f);note(lo,0,.2);note(hi,.16,.2);note(lo,.44,.15);note(hi,.44,.15)}
+        render(true)},t);
+      t+=STEP});
+    t+=900;
+  });
+  T(()=>{stopFinale();flash=null;render();endGame()},t);
 }
 function endGame(){
   S.results.push(S.scores.slice());S.scores.forEach((v,i)=>S.totals[i]+=v);save();
@@ -575,7 +670,7 @@ function audio(){
     if(actx.state==='suspended')actx.resume();bus.wet.gain.value=.6;return actx}catch(e){return null}
 }
 function stopAudio(){if(!actx)return;const c=actx;actx=null;bus=null;for(const k in ksCache)delete ksCache[k];try{c.close()}catch(e){}}
-function setSound(v){soundOn=!!v;if(!soundOn)stopAudio();const b=$('soundBtn');b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'♪ On':'♪ Off';b.title=soundOn?'Sound is on: click to mute':'Sound is off: click to turn it on'}
+function setSound(v){soundOn=!!v;if(!soundOn)stopAudio();document.querySelectorAll('#soundBtn,.sndTog').forEach(b=>{b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'♪ On':'♪ Off'});const b=$('soundBtn');b.title=soundOn?'Sound is on: click to mute':'Sound is off: click to turn it on'}
 document.addEventListener('visibilitychange',()=>{if(!actx)return;try{document.hidden?actx.suspend():soundOn&&actx.resume()}catch(e){}});
 addEventListener('pagehide',stopAudio);
 const out=n=>{n.connect(bus.dry);n.connect(bus.conv)};
@@ -764,9 +859,12 @@ function show(which){document.body.classList.toggle('playing',which==='game');$(
 /* the lore: where the game comes from (shown on the setup screen and in the rules) */
 const loreText=()=>kid?'Inspired by the <b>monochord</b>: one string and a sliding bridge, the instrument Pythagoras used to find out that music is made of numbers.'
   :'Inspired by the <b>kanōn of Pythagoras</b>, the one-string monochord on which he measured harmonies as whole-number ratios.';
+const TITLE_COLS=['oct','fif','fou','uni','M6','m3','tone','ele','M3','m6','tw'];
+const TITLE_STEPS=[1,9/8,5/4,4/3,3/2,5/3,15/8,2,9/4,5/2,8/3];   // a rising just scale: each letter rings its own note
+function titleHTML(){let i=0;return 'Chord Battle'.split(' ').map(w=>`<span class="tw" aria-hidden="true">${[...w].map(ch=>{const k=i++;return `<span class="tl" data-k="${k}" style="--c:var(--${TITLE_COLS[k]});--i:${k}">${ch}</span>`}).join('')}</span>`).join(' ')}
 function applyMode(){
   const inst=kid?'monochord':'Kanōn';
-  $('title').textContent='Chord Battle';document.title='Chord Battle';$('lore').innerHTML=loreText();
+  if(!$('title').querySelector('.tl'))$('title').innerHTML=titleHTML();document.title='Chord Battle';$('lore').innerHTML=loreText();
   document.querySelectorAll('.w-inst').forEach(e=>e.textContent=kid?'monochord':'kanōn');
   $('quote').innerHTML=`“With its single string, movable bridge and graduated rule, the <b>${inst}</b> straddled the gap between notes and numbers, intervals and ratios, sense-perception and mathematical reason.”<cite>Quoted by the MNEMOSYNE lab, UNESCO Chair on Digital Cultural Heritage</cite>`;
   $('kidSw').setAttribute('aria-pressed',kid);document.querySelectorAll('[data-assist]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.assist===assist));
@@ -807,6 +905,7 @@ function render(lite){
               :`<div class="ringlab fxlab broke" style="left:${x}px;top:${T-58}px">✕ <s>${hLabel(c.before)}</s></div>`});
   touched.forEach(p=>{const c=fx[p],x=ux(p),col=assist===2&&c?(c.after?c.after.css:'var(--rose)'):'var(--star)';
     h+=`<div class="touch${assist===2&&c?'':' dash'}" style="left:${x-19}px;top:${T-40}px;border-color:${col};color:${col}"></div>`});
+  if(fin&&fin.pos!=null){const x=ux(fin.pos);h+=`<div class="fring" style="left:${x-26}px;top:${T-28}px;color:${fin.css};border-color:${fin.css}"></div>`}
   S.bridges.forEach((b,k)=>{const x=ux(b.pos),c=C(b.owner),last=k===S.bridges.length-1;const rg=rings.find(r=>r.pos===b.pos);
     h+=`<div class="pillar" style="left:${x-3}px;top:${T-18}px;height:${H+36}px;background:${c};box-shadow:0 0 ${last?18:8}px ${last?6:1}px ${c}"></div><div class="cap" style="left:${x-9}px;top:${T-30}px;background:${c}${rg?`;box-shadow:0 0 0 3px var(--night),0 0 0 6px ${rg.h.css},0 0 16px 4px ${rg.h.css}`:''}"></div>`});
   for(let u=0;u<=S.n;u++){const big=u%10===0;h+=`<div class="mark" style="left:${ux(u)-(big?2:1)}px;top:${T+H+26}px;width:${big?4:2}px;height:${big?4:2}px"></div>`;if(big)h+=`<div class="tick" style="left:${ux(u)-15}px;top:${T+H+34}px">${u}</div>`}
@@ -837,6 +936,7 @@ function render(lite){
     const col=e.ratio?e.ratio.css:(e.nbrs.length?e.nbrs[0].r.css:UNI.css);
     if(!bs.innerHTML)bs.innerHTML=`<div class="banner" style="border-color:${col}">${parts.join('<span class="sub">·</span>')}<span class="big" style="color:${C(flash.who)}">+${e.pts}</span></div>`;
     sb.setAttribute('data-glow','');sb.style.setProperty('--g',col)}
+  if(fin){sb.setAttribute('data-glow','');sb.style.setProperty('--g',fin.css)}
   renderPanel(ev,m);if(!lite){renderPlayers();renderLog();renderTracker();renderLegend();}
 }
 function uniWords(un){return `two equal halves: ${un[0]} | ${un[0]}`}
@@ -935,12 +1035,13 @@ function renderLegend(){
   const sh=isChords()||!!S.tier, list=sh?activeH(S.tier||'all').slice().sort((a,b)=>a.pts-b.pts||a.q*b.p-b.q*a.p):RATIOS;
   const set=S.tier?TIERS[S.tier].name:'Classic three';
   const item=(cls,demo,ratio,nm,pts)=>`<button class="lchip c-${cls}" data-demo="${demo}" title="Hear the ${nm.toLowerCase()}"><span class="r">${ratio}</span><span class="nm">${nm}</span><b>+${pts}</b></button>`;
-  const eq=isChords()?item('uni','uni','=','Equal sides',CW[3]):item('uni','uni','=','Unison',UNI.pts);
+  const eq=isChords()?item('uni','uni','=','Equal sides',CW[3]):item('uni','uni','=','Equal halves',UNI.pts);
   $('legend').innerHTML=`<div class="lhead"><span class="tlab" style="margin:0">Harmonies · <b>${set}</b></span><span class="note">${isChords()?'scored after the last bridge':'scored when placed'} · tap to hear</span></div>
     <div class="lgrid">${list.map(h=>item(h.cls,sh?`${h.p}:${h.q}`:h.cls,`${h.p}:${h.q}`,h.name,h.pts)).join('')}${eq}</div>`;
 }
 function renderPlayers(){
   const who=turn(),over=gameOver();
+  $('players').classList.toggle('many',S.P>=3);
   $('players').innerHTML=S.names.map((nm,i)=>{const left=bridgesLeft(i);
     return `<div class="pl ${!over&&i===who?'on':''}" style="color:${C(i)}"><div><div class="nm">${esc(nm)}</div>
       <div class="left" aria-label="${left} bridges left">${Array.from({length:bridgesOf(i)},(_,k)=>`<i style="background:${k<left?C(i):'rgba(170,178,214,.2)'}"></i>`).join('')}</div>
@@ -975,11 +1076,13 @@ $('stage').addEventListener('keydown',ev=>{
 $('placeBtn').onclick=()=>{if(sel!=null)place(sel)};
 $('cancelBtn').onclick=()=>{sel=null;errMsg=null;errCell=null;render()};
 function persist(){try{localStorage.setItem(KEY_MODE,JSON.stringify({mv:3,kid,assist,soundOn,vibe,scale}))}catch(e){}}
+$('title').addEventListener('click',ev=>{const l=ev.target.closest('.tl');if(!l)return;l.classList.remove('pluck');void l.offsetWidth;l.classList.add('pluck');
+  if(audio())note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)});
 $('kidSw').onclick=()=>{kid=!kid;if(kid)assist=2;persist();applyMode();if(S)render();else renderSetup()};
 document.querySelectorAll('[data-assist]').forEach(b=>b.onclick=()=>{assist=+b.dataset.assist;persist();applyMode();if(S)render()});
 $('soundBtn').onclick=()=>{setSound(!soundOn);persist()};
 $('newBtn').onclick=()=>openModal(`<h2 id="ovTitle">Start a new match?</h2><p class="sub" style="margin-top:10px">This match will be lost.</p><div class="row" style="margin-top:16px"><button class="primary" id="yesNew">New match</button><button class="ghostbtn" id="noNew">Keep playing</button></div>`,()=>{
-  $('yesNew').onclick=()=>{closeModal();try{localStorage.removeItem(KEY_STATE)}catch(e){}S=null;show('setup');renderSetup()};$('noNew').onclick=closeModal});
+  $('yesNew').onclick=()=>{stopFinale();closeModal();try{localStorage.removeItem(KEY_STATE)}catch(e){}S=null;show('setup');renderSetup()};$('noNew').onclick=closeModal});
 $('helpBtn').onclick=()=>openModal(`<h2 id="ovTitle">How to play</h2><div class="rules">${rulesHTML()}</div><div class="row" style="margin-top:16px"><button class="primary" id="okHelp">Got it</button></div>`,()=>{$('okHelp').onclick=closeModal});
 document.addEventListener('click',ev=>{const i=ev.target.closest('.info');document.querySelectorAll('.info.open').forEach(x=>{if(x!==i)x.classList.remove('open')});if(i)i.classList.toggle('open')});
 let demoTimer=null;
@@ -990,7 +1093,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-demo]');
   b.classList.add('playing');setTimeout(()=>b.classList.remove('playing'),Math.max(600,d*1000))});
 document.addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.set;if(!k)return;if(k==='vibe')vibe=ev.target.value;if(k==='scale')scale=ev.target.value;persist();
   document.querySelectorAll(`select[data-set="${k}"]`).forEach(x=>x.value=ev.target.value);
-  document.querySelectorAll('.palNote').forEach(p=>{const v=VIBES[vibe];p.innerHTML=`<b>${v.name}</b> uses the <b>${v.root} ${v.mode}</b> scale on the <b>${INST[v.inst||'bowl']}</b>: ${v.mood}.`});demo('scale')});
+  document.querySelectorAll('.palNote').forEach(p=>p.innerHTML=palText());document.querySelectorAll('.palTip').forEach(x=>x.title=palText().replace(/<[^>]+>/g,''));demo('scale')});
+function palText(){const v=VIBES[vibe];return `<b>${v.name}</b> uses the <b>${v.root} ${v.mode}</b> scale on the <b>${INST[v.inst||'bowl']}</b>: ${v.mood}.`}
+function fillSound(){document.querySelectorAll('select[data-set="vibe"]').forEach(x=>{if(!x.options.length)x.innerHTML=Object.entries(VIBES).map(([k,y])=>`<option value="${k}">${y.name}</option>`).join('');x.value=vibe});
+  document.querySelectorAll('select[data-set="scale"]').forEach(x=>{if(!x.options.length)x.innerHTML=Object.entries(SCALES).map(([k,y])=>`<option value="${k}">${y.name}</option>`).join('');x.value=scale});
+  document.querySelectorAll('.palNote').forEach(p=>p.innerHTML=palText());document.querySelectorAll('.palTip').forEach(x=>x.title=palText().replace(/<[^>]+>/g,''))}
+document.addEventListener('click',ev=>{if(ev.target.closest('.sndTog')){setSound(!soundOn);persist()}});
 function openModal(html,after){$('modal').innerHTML=html;$('overlay').classList.remove('hidden');after&&after();const b=$('modal').querySelector('button');b&&b.focus()}
 function closeModal(){$('overlay').classList.add('hidden')}
 $('overlay').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!(S&&gameOver()))closeModal()});
@@ -1013,7 +1121,7 @@ function chordRulesHTML(row){
     ...activeH().slice().sort((a,b)=>a.pts-b.pts).map(h=>[hChip(h.cls,`${h.p}:${h.q}`,glyph(h.p,h.q,Math.min(7,48/(h.p+h.q))),`${h.p}:${h.q}`,`Hear the ${h.name.toLowerCase()}, ${h.p}:${h.q}`),h.pts,h.cls,
       `<b style="color:${h.css}">${h.name}.</b> ${h.ex}${h.note?` (${h.note})`:''}`])])}
   <p>Every later bridge changes the pieces beside it, so a chord can be <b style="color:var(--rose)">broken</b> by cutting next to it, or <b>completed</b> by someone else, right up to the last move. Ringing bridges wear a small chord label.</p>
-  ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>. Going last is a real advantage in this game, and snake order cancels most of it.</p>':''}
+  ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>, and the first player places the last one. Quick: A · BB · AA · BB · A. Long: A · BB · AA · BB · AA · BB · A. The stone layouts were checked so neither seat starts ahead.</p>':''}
   ${row(`<span class="chip" style="color:var(--stone)"><span class="stonecap" style="position:static;transform:rotate(45deg);width:12px;height:12px;box-shadow:none"></span>stone</span>`,'<b style="color:var(--star)">Sacred stones</b> split the string but belong to no one, so they never score.')}
   <p>${matchLen()==='one'?'A match is <b>one game</b>. If it ends level, a deciding game is played.':'A match is one game per player, and <b>your points add up across every game</b>. The highest total wins.'}</p>
   ${soundBoxHTML()}`;
@@ -1031,8 +1139,7 @@ function howHTML(){
     <li>If the two pieces ${ch?'touching your bridge':'it makes'} are a <b>harmony</b>, you score. Rarer harmonies score more.</li>
     <li>${ch?'<b>Chord Breaker:</b> everything is scored after the last bridge, so a chord can be broken, or finished by someone else, right up to the end.':'<b>Chord Collector:</b> you score the moment you place, and those points are yours to keep.'} Most points wins.</li></ol>
     ${harmonyTable(harmonyRows())}
-    <p class="demoLine" aria-live="polite"></p>
-    <details class="more"><summary><span>♪ Sound settings</span></summary>${soundBoxHTML()}</details>`;
+    <p class="note" style="margin-top:4px">Tap a ♪ harmony to hear it.</p><p class="demoLine" aria-live="polite"></p>`;
 }
 function rulesHTML(){
   const row=(chip,ex)=>`<div class="rule"><div>${chip}</div><div class="ex">${ex}</div></div>`;
@@ -1049,7 +1156,7 @@ function rulesHTML(){
     [equalH(),1,'uni','<b style="color:var(--uni)">Equal halves.</b> Split a piece into two pieces of the same length (2 or more each): 6 | 6, 9 | 9.']])}
   ${(S?S.neigh:setup.neigh)?row(`<span class="chip" style="color:var(--fou)"><span aria-hidden="true">↔</span><span class="r">+</span>next door</span>`,'<b style="color:var(--star)">Neighbours ring too.</b> Your new pieces also score any harmony they make with the piece right beside them: a new 8 next to an old 16 is 2:1, +5.'):''}
   ${row(`<span class="chip" style="color:var(--stone)"><span class="stonecap" style="position:static;transform:rotate(45deg);width:12px;height:12px;box-shadow:none"></span>stone</span>`,'<b style="color:var(--star)">Sacred stones</b> are set by the Oracle before each game. They split the string like bridges but belong to no one.')}
-  ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>, so neither seat stays ahead.</p>':''}
+  ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>, and the first player places the last one. Quick: A · BB · AA · BB · A. Long: A · BB · AA · BB · AA · BB · A. The stone layouts were checked so neither seat starts ahead.</p>':''}
   <p>${matchLen()==='one'?'A match is <b>one game</b>. If it ends level, a deciding game is played.':'A match is one game per player, and <b>your points add up across every game</b>. The highest total wins, so a big lead can be protected and a deficit can be chased.'}</p>
   <p class="note">Tap a mark to preview, then tap it again (or press Place). Bridges can’t be taken back, so think first: every piece you leave is a piece the next player can cut.</p>
   ${soundBoxHTML()}`;
@@ -1062,7 +1169,7 @@ function renderSetup(){
     <div class="sw" role="group" aria-label="Colour for player ${i+1}">${PALETTE.map(p=>{const owner=setup.colors.slice(0,P).indexOf(p.c);
       const tk=owner>=0&&owner!==i;
       return `<button class="swatch${tk?' taken':''}" data-pi="${i}" data-c="${p.c}" title="${p.n}${tk?` (taken by ${esc(setup.names[owner]||NAMES[owner])})`:''}" aria-label="${p.n}${tk?', taken':''}" aria-pressed="${owner===i}" ${tk?'disabled':''} style="background:${p.c};color:${p.c}"></button>`}).join('')}</div></div>`).join('');
-  const bs=Object.keys(cfg.bridges).map(Number).sort((a,b)=>a-b);if(!bs.includes(setup.B))setup.B=bs.includes(5)?5:bs[Math.floor(bs.length/2)];
+  const bs=Object.keys(cfg.bridges).map(Number).sort((a,b)=>a-b);if(!bs.includes(setup.B))setup.B=bs.includes(5)?5:bs[0];
   $('bChoice').innerHTML=bs.map(b=>`<button class="opt" data-b="${b}" aria-pressed="${b===setup.B}"><b>${b}</b><span>${cfg.bridges[b].label} · ${b*P+(setup.rule==='chords'?CHX:0)} turns</span></button>`).join('');
   const lens=cfg.bridges[setup.B].lengths;const ns=Object.keys(lens).map(Number).sort((a,b)=>a-b);
   if(setup.n!=='random'&&!ns.includes(setup.n))setup.n='random';
@@ -1074,9 +1181,9 @@ function renderSetup(){
   $('stoneNote').textContent=setup.custom?'Your own stones replace the Oracle’s while “Place the stones myself” is on.':setup.stones?((setup.rule==='chords'||setup.P===2)?`The Oracle sets 1 or 2 stones before each game, so every game starts differently. Each layout was checked, with snake order, to keep a single game within about a point between strong players.`:`The Oracle sets 1 or 2 stones before each game, so every game starts differently. The layouts are dealt as a set: once every player has opened a game, no one has been handed more advantage than anyone else.`):'Without stones every game uses the same bare string, and players simply take turns opening.';
   document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===setup.rule));
   $('ruleNote').textContent=setup.rule==='chords'&&!chcfg(setup.tier,P)?`Chord Breaker is tuned for 2 players so far; with ${P} the stones are dealt at random.`:'';$('ruleNote').classList.toggle('hidden',!$('ruleNote').textContent);
-  $('tierBox').hidden=!(setup.rule==='chords'||setup.P===2);
+  $('tierBox').hidden=!(setup.rule==='chords'||setup.P===2);$('sndStepN').textContent=$('tierBox').hidden?'3':'4';
   document.querySelectorAll('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===setup.tier));
-  {const t=TIERS[setup.tier];$('tierNote').innerHTML=`<b>${t.name}:</b> ${t.blurb}. `+activeH(setup.tier).map(h=>`<span class="c-${h.cls}" style="white-space:nowrap">${h.p}:${h.q}</span>`).join(' · ')+' · <span class="c-uni">equal</span>';}
+  {const t=TIERS[setup.tier];$('tierNote').innerHTML=`<b>${t.name}:</b> ${t.blurb}.`;}
   document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.match===setupMatch()));
   $('matchNote').textContent=setupMatch()==='one'?`A match is one game${P===2?', played in snake order so neither seat starts ahead':''}. A tie goes to a deciding game.`:`A match is ${P} games, and each player opens one. Points add up across all ${P} games: the highest total wins.`;
   $('rulesBox').innerHTML=howHTML();
@@ -1130,17 +1237,17 @@ addEventListener('resize',sky);sky();
 /* ================= boot ================= */
 function readMode(raw){try{const md=JSON.parse(raw||'null');if(md){kid=!!md.kid;assist=[0,1,2].includes(md.assist)?md.assist:(md.preview===false?0:(md.kid?2:1));soundOn=md.soundOn!==false;if(md.mv===3&&VIBES[md.vibe])vibe=md.vibe;if(md.mv===3&&SCALES[md.scale])scale=md.scale}}catch(e){}}
 try{readMode(localStorage.getItem(KEY_MODE))}catch(e){}
-setSound(soundOn);
+setSound(soundOn);fillSound();
 applyMode();
 const saved=load();
 if(saved&&CONFIG[saved.P]){S=saved;show('game');render();if(gameOver())setTimeout(endGame,300)}else{renderSetup();show('setup')}
 /* The Dr Ecco page shows the game in an iframe and can also open it in a popup. Both copies share storage,
    so a change in one (mute, preview, kid mode, or a bridge placed) is mirrored in the other. */
 addEventListener('storage',e=>{
-  if(e.key===KEY_MODE){readMode(e.newValue);setSound(soundOn);applyMode();if(S)render();else renderSetup();return}
+  if(e.key===KEY_MODE){readMode(e.newValue);setSound(soundOn);fillSound();applyMode();if(S)render();else renderSetup();return}
   if(e.key!==KEY_STATE)return;
   let s=null;try{s=JSON.parse(e.newValue||'null')}catch(_){}
-  sel=hover=flash=null;errMsg=null;errCell=null;
+  stopFinale();sel=hover=flash=null;errMsg=null;errCell=null;
   if(s&&s.v===6&&CONFIG[s.P]){S=s;closeModal();show('game');render()}
   else if(!e.newValue&&S){S=null;closeModal();show('setup');renderSetup()}
 });
