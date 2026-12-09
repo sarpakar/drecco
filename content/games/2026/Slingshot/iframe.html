@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slingshot</title>
+<style>
+  /* Laid out for the Dr Ecco frame, 1280 x 960, which the site shows at about 70%. */
+  :root {
+    --bg: #f4f1ea;
+    --ink: #1d1b18;
+    --muted: #6b665d;
+    --rule: #d6d0c4;
+    --space: #0e1420;
+    --amber: #f0a020;
+    --cyan: #3cc8e0;
+    --panel: #fbf9f4;
+    --button: #1d1b18;
+    --button-ink: #f4f1ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151b; --ink: #e9e5dc; --muted: #9a958b; --rule: #2c313b;
+      --panel: #181c23; --button: #e9e5dc; --button-ink: #12151b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151b; --ink: #e9e5dc; --muted: #9a958b; --rule: #2c313b;
+    --panel: #181c23; --button: #e9e5dc; --button-ink: #12151b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 19px/1.4 Georgia, "Times New Roman", serif;
+  }
+  main { display: flex; gap: 26px; align-items: flex-start; justify-content: center; padding: 24px; }
+  .board { flex: 0 0 auto; width: min(900px, calc(100vh - 48px), calc(100vw - 400px)); min-width: 300px; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; background: var(--space); border-radius: 3px; cursor: crosshair; touch-action: none; }
+  .side { flex: 0 1 310px; min-width: 0; }
+  h1 { font-size: 30px; font-weight: normal; margin: 0 0 14px; letter-spacing: 0.02em; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; }
+  table.score { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  table.score td { padding: 7px 4px; border-bottom: 1px solid var(--rule); }
+  table.score td.n { text-align: right; font-size: 22px; }
+  .dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 8px; }
+  .pips { padding-top: 2px; }
+  .pips span { display: inline-block; width: 9px; height: 15px; margin-right: 3px; border: 1px solid var(--muted); border-radius: 1px; }
+  .pips span.full { background: var(--muted); }
+  #status { min-height: 82px; margin: 12px 0; padding: 10px 12px; border-left: 4px solid var(--muted); background: var(--panel); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+  button, select, input {
+    font: inherit; font-size: 18px; padding: 8px 16px; border-radius: 3px;
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  }
+  select { padding: 8px 6px; width: 100%; }
+  input { width: 90px; padding: 8px 8px; }
+  button.go { background: var(--button); color: var(--button-ink); }
+  button:disabled { opacity: 0.4; }
+  .help { color: var(--muted); font-size: 16px; border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 8px; }
+  .help p { margin: 6px 0; }
+  #log { height: 130px; overflow: auto; color: var(--muted); white-space: pre-wrap; margin-top: 8px; font-size: 15px; }
+  @media (max-width: 760px) {
+    main { flex-direction: column; align-items: stretch; padding: 16px; }
+    .board { width: 100%; min-width: 0; }
+    .side { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="board"><canvas id="c" width="900" height="900"></canvas></div>
+  <div class="side">
+    <h1>Slingshot</h1>
+    <table class="score mono">
+      <tr><td><span class="dot" style="background:var(--amber)"></span><span id="name0">Amber</span></td><td class="n" id="s0">0</td></tr>
+      <tr><td class="pips" id="r0" colspan="2"></td></tr>
+      <tr class="p1"><td><span class="dot" style="background:var(--cyan)"></span><span id="name1">Cyan</span></td><td class="n" id="s1">0</td></tr>
+      <tr class="p1"><td class="pips" id="r1" colspan="2"></td></tr>
+    </table>
+    <div class="mono" id="moveinfo"></div>
+    <div id="status"></div>
+    <div class="row">
+      <button id="coast">Coast</button>
+      <button id="lock" class="go">Lock in</button>
+    </div>
+    <div class="row">
+      <select id="mode">
+        <option value="bot">Play the computer</option>
+        <option value="solo">One player, most points</option>
+        <option value="two">Two players, one screen</option>
+        <option value="watch">Watch the computer play itself</option>
+      </select>
+    </div>
+    <div class="row">
+      <label class="mono">mission <input id="seed" type="number" min="1" max="9999"></label>
+      <button id="new">New game</button>
+    </div>
+    <div class="mono" id="log"></div>
+    <div class="help">
+      <p>Click the board to aim a rocket from your probe. Solid line: this move. Dotted: the next two if you then coast. Dotted grey circles: where the planets will be.</p>
+      <p>Green rings are targets, marked with their points: smaller and farther from the starting orbit is worth more. Enter locks in, C coasts.</p>
+    </div>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+const S = window.Slingshot, C = S.C;
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const COLORS = ['#f0a020', '#3cc8e0'];
+const NAMES = ['Amber', 'Cyan'];
+
+let g, mode, aim, turn, locked, anim, trails, flash, par;
+
+// line widths and text grow with the board, so they stay readable when the site scales the frame down
+function lw() { return cv.width / 640; }
+function px() { return cv.width / (2 * C.SIZE); }
+function toScreen(x, y) { const k = px(); return [(x + C.SIZE) * k, (y + C.SIZE) * k]; }
+
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.round(r.width * d);
+  if (w > 0 && cv.width !== w) { cv.width = w; cv.height = w; }
+  draw();
+}
+
+function newGame() {
+  let seed = parseInt($('seed').value, 10);
+  if (!(seed > 0)) { seed = 1 + Math.floor(Math.random() * 999); $('seed').value = seed; }
+  mode = $('mode').value;
+  g = S.newGame(seed, mode === 'solo' ? 1 : 2);
+  trails = g.probes.map(p => [[p.x, p.y]]);
+  aim = [null, null];
+  locked = [false, false];
+  anim = null; flash = [];
+  $('name0').textContent = mode === 'watch' ? 'Amber (computer)' : 'Amber';
+  $('name1').textContent = mode === 'two' ? 'Cyan' : 'Cyan (computer)';
+  document.querySelectorAll('.p1').forEach(el => { el.style.display = mode === 'solo' ? 'none' : ''; });
+  $('log').textContent = '';
+  turn = 0;
+  par = null;
+  if (mode === 'solo') computerPar(g.seed);
+  nextTurn();
+}
+
+// One player: the computer flies the same mission alone, one move per tick so
+// the page stays responsive, and its score is shown as the one to beat.
+function computerPar(seed) {
+  const h = S.newGame(seed, 1);
+  const stepPar = () => {
+    if (!g || g.seed !== seed || mode !== 'solo') return;
+    S.play(h, [S.bot(h, 0)]);
+    if (h.over) { par = h.probes[0].score; update(); } else setTimeout(stepPar, 0);
+  };
+  setTimeout(stepPar, 0);
+}
+
+function computer(i) { return mode === 'watch' || (mode === 'bot' && i === 1); }
+
+// Who is choosing now: the first player still alive and not locked in.
+function nextTurn() {
+  if (g.over) { turn = -1; update(); return; }
+  const need = g.probes.map((_, i) => i).filter(i => g.probes[i].alive && !locked[i] && !computer(i));
+  if (need.length) { turn = need[0]; update(); return; }
+  resolve();
+}
+
+function resolve() {
+  turn = -1;
+  update();
+  setTimeout(() => {
+    const actions = aim.slice(0, g.probes.length);
+    // watching: Amber plans two rockets ahead, Cyan one at a time
+    g.probes.forEach((p, i) => { if (computer(i)) actions[i] = p.alive ? S.bot(g, i, !(mode === 'watch' && i === 1)) : null; });
+    const t0 = g.move * C.MOVE_T;
+    const prevTargets = g.targets.slice();
+    const entry = S.play(g, actions);
+    anim = { entry, t0, start: performance.now(), dur: 1400, targets: prevTargets };
+    requestAnimationFrame(tick);
+  }, 30);
+}
+
+function tick(now) {
+  if (!anim) return;
+  const f = Math.max(0, Math.min(1, (now - anim.start) / anim.dur));
+  draw(f);
+  if (f < 1) { requestAnimationFrame(tick); return; }
+  const e = anim.entry;
+  e.paths.forEach((p, i) => { if (p) trails[i].push(...p.slice(1)); });
+  writeLog(e);
+  anim = null;
+  aim = [null, null];
+  locked = [false, false];
+  nextTurn();
+}
+
+function writeLog(e) {
+  const parts = [];
+  e.paths.forEach((path, i) => {
+    if (!path) return;
+    let s = NAMES[i] + (e.fired[i] ? ' fired' : ' coasted');
+    const pts = e.scored[i].reduce((a, tg) => a + tg.value, 0);
+    if (pts) s += ', scored ' + pts + (pts === 1 ? ' point' : ' points');
+    if (e.lost[i]) s += ', lost (' + { star: 'hit the star', planet: 'hit a planet', edge: 'left the board' }[e.lost[i]] + ')';
+    parts.push(s);
+  });
+  $('log').textContent = ('Move ' + e.move + ': ' + parts.join('; ') + '\n') + $('log').textContent;
+}
+
+function update() {
+  g.probes.forEach((p, i) => {
+    $('s' + i).textContent = p.score + (p.alive ? '' : ' lost');
+    $('r' + i).innerHTML = Array.from({ length: C.ROCKETS }, (_, k) => '<span class="' + (k < p.rockets ? 'full' : '') + '"></span>').join('');
+  });
+  const left = g.targets.reduce((a, tg) => a + tg.value, 0);
+  $('moveinfo').textContent = 'move ' + Math.min(g.over ? g.move : g.move + 1, C.MOVES) + ' of ' + C.MOVES + ' · ' + left + ' points left';
+  let msg;
+  if (g.over && g.players === 1) {
+    const p = g.probes[0];
+    msg = 'Game over: ' + p.score + ' of ' + g.total + ' points' + (p.alive ? '.' : ', probe lost.');
+    msg += par == null ? ' The computer is still flying this mission…' : ' The computer scored ' + par + ' on mission ' + g.seed + '.';
+  } else if (g.over) {
+    const [a, b] = g.probes;
+    msg = g.winner === 'draw' ? 'Draw, ' : NAMES[g.winner] + (computer(g.winner) ? ' (the computer)' : '') + ' wins, ';
+    msg += a.score + '–' + b.score + '. Mission ' + g.seed + ' after ' + g.move + ' moves.';
+  } else if (turn < 0) {
+    msg = mode === 'two' ? 'Both locked in. Flying…' : 'Flying…';
+  } else {
+    const p = g.probes[turn];
+    const other = mode === 'two' && locked[1 - turn] ? NAMES[1 - turn] + ' is locked in. ' : '';
+    msg = other + NAMES[turn] + ', your move. ' + (p.rockets ? (aim[turn] == null ? 'Coasting. Click the board to aim a rocket.' : 'Rocket aimed. Lock in, or click again to re-aim.') : 'No rockets left, so you coast.');
+    if (g.players === 1 && par != null) msg += ' Computer\'s score on this mission: ' + par + '.';
+  }
+  $('status').textContent = msg;
+  $('status').style.borderLeftColor = turn >= 0 ? COLORS[turn] : '';
+  $('coast').disabled = turn < 0 || aim[turn] == null;
+  $('lock').disabled = turn < 0;
+  draw();
+}
+
+function line(pts, color, width, dash, from = 0, to = pts.length) {
+  if (to - from < 2) return;
+  cx.save();
+  cx.strokeStyle = color; cx.lineWidth = width; cx.setLineDash(dash || []);
+  cx.beginPath();
+  for (let i = from; i < to; i++) { const [x, y] = toScreen(pts[i][0], pts[i][1]); i === from ? cx.moveTo(x, y) : cx.lineTo(x, y); }
+  cx.stroke();
+  cx.restore();
+}
+
+function circle(x, y, r, fill, stroke, w = 1) {
+  const [sx, sy] = toScreen(x, y);
+  cx.beginPath(); cx.arc(sx, sy, r * px(), 0, 2 * Math.PI);
+  if (fill) { cx.fillStyle = fill; cx.fill(); }
+  if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = w; cx.stroke(); }
+}
+
+function draw(f) {
+  if (!g) return;
+  const k = px(), W = cv.width;
+  const d = lw();
+  cx.clearRect(0, 0, W, W);
+  const t = g.move * C.MOVE_T;
+  const animating = f != null && anim;
+  const time = animating ? anim.t0 + f * C.MOVE_T : t;
+  const step = animating ? Math.round(f * C.STEPS) : 0;
+
+  // orbits
+  const radii = [...new Set(C.PLANETS.map(p => p[0]))];
+  radii.forEach(r => circle(0, 0, r, null, 'rgba(255,255,255,0.08)', d));
+
+  // targets, each marked with its points
+  const onBoard = animating ? anim.targets : g.targets;
+  const gone = new Set();
+  if (animating) anim.entry.scored.forEach(s => s.forEach(tg => { if (step >= tg.step) gone.add(tg.x + ',' + tg.y); }));
+  cx.font = (12 * d) + 'px ui-monospace, Menlo, monospace';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  onBoard.forEach(tg => {
+    if (gone.has(tg.x + ',' + tg.y)) return;
+    circle(tg.x, tg.y, tg.r, 'rgba(160,230,140,0.10)', 'rgba(160,230,140,0.85)', 1.5 * d);
+    const [lx, ly] = toScreen(tg.x, tg.y);
+    cx.fillStyle = 'rgba(190,240,170,0.95)';
+    cx.fillText(String(tg.value), lx, ly + 0.5 * d);
+  });
+
+  // star
+  const [sx, sy] = toScreen(0, 0);
+  const grad = cx.createRadialGradient(sx, sy, 0, sx, sy, C.STAR_R * 2.2 * k);
+  grad.addColorStop(0, 'rgba(255,230,160,1)'); grad.addColorStop(0.45, 'rgba(255,190,80,0.9)'); grad.addColorStop(1, 'rgba(255,170,60,0)');
+  cx.fillStyle = grad; cx.beginPath(); cx.arc(sx, sy, C.STAR_R * 2.2 * k, 0, 2 * Math.PI); cx.fill();
+
+  // planets now, and where they will be at the end of this move
+  S.planetsAt(time).forEach(p => circle(p.x, p.y, p.size, '#8a9bb0', null));
+  if (!animating && !g.over) {
+    cx.save(); cx.setLineDash([2 * d, 2 * d]);
+    S.planetsAt(t + C.MOVE_T).forEach(p => circle(p.x, p.y, p.size, null, 'rgba(138,155,176,0.8)', d));
+    cx.restore();
+  }
+
+  // trails so far
+  trails.forEach((tr, i) => line(tr, COLORS[i] + '55', 1.2 * d));
+
+  if (animating) {
+    anim.entry.paths.forEach((p, i) => {
+      if (!p) return;
+      const n = Math.min(step, p.length - 1);
+      line(p, COLORS[i], 2 * d, null, 0, n + 1);
+      circle(p[n][0], p[n][1], 2.2, COLORS[i]);
+      if (anim.entry.fired[i] && step < 12) circle(p[0][0], p[0][1], 4 + step * 0.6, null, COLORS[i], d);
+      if (n === p.length - 1 && anim.entry.lost[i]) cross(p[n][0], p[n][1], COLORS[i]);
+    });
+    return;
+  }
+
+  // previews
+  if (!g.over) {
+    g.probes.forEach((p, i) => {
+      if (!p.alive) return;
+      const mine = i === turn;
+      if (!mine) {
+        // the other probe's coasting path is public; its choice is not
+        const fl = S.fly(p, t, g.targets);
+        line(fl.path, COLORS[i] + '88', 1 * d, [2 * d, 3 * d]);
+        return;
+      }
+      const q = S.burn(p, aim[i]);
+      const fl = S.fly(q, t, g.targets, 3);
+      const end = Math.min(fl.path.length, C.STEPS + 1);
+      line(fl.path, COLORS[i], 2 * d, null, 0, end);
+      line(fl.path, COLORS[i] + 'aa', 1.3 * d, [1.5 * d, 4 * d], end - 1, fl.path.length);
+      const last = fl.path[fl.path.length - 1];
+      if (fl.lost) cross(last[0], last[1], COLORS[i]);
+      fl.hits.forEach((h, k2) => {
+        const tg = g.targets[k2];
+        if (h >= 0 && h <= C.STEPS && (fl.lostAt < 0 || h < fl.lostAt)) circle(tg.x, tg.y, tg.r + 1.5, null, COLORS[i], 2 * d);
+      });
+      if (aim[i] != null) {
+        const [ax, ay] = toScreen(p.x, p.y);
+        const L = 14 * k;
+        cx.save(); cx.strokeStyle = COLORS[i]; cx.lineWidth = 2 * d;
+        cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(ax + L * Math.cos(aim[i]), ay + L * Math.sin(aim[i])); cx.stroke(); cx.restore();
+      }
+    });
+  }
+  // probes
+  g.probes.forEach((p, i) => {
+    if (p.alive) circle(p.x, p.y, 2.2, COLORS[i], '#ffffff', d);
+    else cross(p.x, p.y, COLORS[i]);
+  });
+}
+
+function cross(x, y, color) {
+  const [sx, sy] = toScreen(x, y), r = 3 * px(), d = lw();
+  cx.save(); cx.strokeStyle = color; cx.lineWidth = 2 * d;
+  cx.beginPath(); cx.moveTo(sx - r, sy - r); cx.lineTo(sx + r, sy + r); cx.moveTo(sx + r, sy - r); cx.lineTo(sx - r, sy + r); cx.stroke();
+  cx.restore();
+}
+
+cv.addEventListener('pointerdown', ev => {
+  if (turn < 0 || !g.probes[turn].rockets) return;
+  const r = cv.getBoundingClientRect();
+  const wx = (ev.clientX - r.left) / r.width * 2 * C.SIZE - C.SIZE;
+  const wy = (ev.clientY - r.top) / r.height * 2 * C.SIZE - C.SIZE;
+  const p = g.probes[turn];
+  if (Math.hypot(wx - p.x, wy - p.y) < 0.5) return;
+  aim[turn] = Math.atan2(wy - p.y, wx - p.x);
+  update();
+});
+$('coast').onclick = () => { if (turn >= 0) { aim[turn] = null; update(); } };
+$('lock').onclick = () => { if (turn >= 0) { locked[turn] = true; nextTurn(); } };
+$('new').onclick = () => newGame();
+$('mode').onchange = () => newGame();
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  if (ev.key === 'Enter') $('lock').click();
+  if (ev.key === 'c') $('coast').click();
+});
+window.addEventListener('resize', resize);
+const start = location.hash.slice(1);
+if (['bot', 'solo', 'two', 'watch'].includes(start)) $('mode').value = start;
+newGame();
+resize();
+</script>
+</body>
+</html>
