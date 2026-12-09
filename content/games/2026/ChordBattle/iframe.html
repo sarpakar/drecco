@@ -212,6 +212,59 @@ select{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border-radius:
 table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 footer{margin-top:28px}
+/* setup: each step in its own colour */
+.rainbow{height:6px;border-radius:3px;margin:10px 0 4px;background:linear-gradient(90deg,var(--oct) 0 18%,var(--fif) 18% 36%,var(--fou) 36% 52%,var(--M6) 52% 70%,var(--uni) 70% 84%,var(--m3) 84% 100%);opacity:.9}
+.rainbow.r2{background:linear-gradient(90deg,var(--fou) 0 22%,var(--tone) 22% 40%,var(--M3) 40% 58%,var(--oct) 58% 78%,var(--fif) 78% 100%)}
+.stepbox{margin-top:7px;padding:9px 14px 11px;border-radius:16px;background:color-mix(in srgb,var(--ac) 7%,transparent);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);border-left:4px solid var(--ac)}
+.stepbox .step{margin-top:0!important;flex-wrap:wrap}
+.stepbox .stepn{background:var(--ac)!important}
+.stepbox h3{color:color-mix(in srgb,var(--ac) 50%,var(--star))}
+.stepbox .opt[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.stepbox .seg{border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+.stepbox .seg button[aria-pressed=true]{background:var(--ac);color:var(--night)}
+.stepbox .names{margin-top:8px}
+.choice.inl{margin:0 0 0 auto;gap:6px}
+.choice.inl .opt{flex-direction:row;align-items:baseline;gap:6px;min-height:40px;padding:6px 12px}
+.choice.inl .opt b{font-size:19px}
+.choice.inl .opt span{font-size:12px}
+.styles{margin-top:8px}
+.resume{border-color:color-mix(in srgb,var(--tone) 60%,transparent);color:var(--tone)}
+.adv{margin-top:12px;border:2px dashed color-mix(in srgb,var(--M3) 65%,transparent);border-radius:16px;background:color-mix(in srgb,var(--M3) 7%,transparent);transition:background .2s}
+.adv:hover{background:color-mix(in srgb,var(--M3) 12%,transparent)}
+.adv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:48px}
+.adv>summary::-webkit-details-marker{display:none}
+.adv .advicon{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--M3);color:var(--night);font-size:17px}
+.adv .advt{font-family:var(--head);font-weight:900;font-size:18px;color:var(--M3)}
+.adv #moreSum{flex:1;min-width:0;font-size:12.5px}
+.adv .chev{color:var(--M3);font-size:16px;transition:transform .2s}
+.adv[open] .chev{transform:rotate(180deg)}
+.advbody{padding:0 16px 14px}
+.advbody h3:first-child{margin-top:4px!important}
+.stepbox .swatch{width:26px;height:26px;min-height:26px}
+.stepbox .name{position:relative}
+.stepbox .sw{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:8;gap:6px;flex-wrap:nowrap;padding:8px 10px;border-radius:14px;background:#0b1026;border:1.5px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.stepbox .name.open .sw{display:flex}
+.cdot{width:22px;height:22px;min-height:22px;padding:0;border:none;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px var(--night),0 0 0 3.5px currentColor;transition:transform .15s}
+.cdot:hover,.name.open .cdot{transform:scale(1.15);box-shadow:0 0 0 2px var(--night),0 0 0 3.5px currentColor,0 0 12px 2px currentColor}
+.stepbox .name{grid-template-columns:22px minmax(0,1fr)}
+.stepbox .names{gap:8px 16px}
+.stepbox .name input{min-height:38px;padding:6px 12px}
+.stylecard{min-height:0}
+.lore{max-width:none}
+#rulesBox .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+#rulesBox .hcell{min-height:44px;padding:4px 10px;font-size:14px}
+#rulesBox .hcell .r{font-size:20px}
+#rulesBox .hcell .nm{display:flex;flex-direction:column;line-height:1.15}
+#rulesBox .hcell .nm small{font-size:11.5px;font-weight:600;opacity:.75}
+#rulesBox .hcell b{font-size:16px}
+#rulesBox .htable{gap:5px}
+#rulesBox .hchip{min-height:32px;padding:2px 10px 2px 8px}
+#rulesBox .ptsb{padding:4px 0;width:58px}#rulesBox .ptsb b{font-size:17px}
+#rulesBox .hrow{grid-template-columns:128px 62px minmax(0,1fr);gap:10px}
+#rulesBox .hrow .ex{font-size:13px;line-height:1.35}
+#rulesBox .howto{font-size:14.5px;gap:6px}
+#rulesBox>.note,#rulesBox .note{font-size:12.5px}
+.howto li:nth-child(1)::marker{color:var(--oct)}.howto li:nth-child(2)::marker{color:var(--fif)}.howto li:nth-child(3)::marker{color:var(--fou)}
 .sndstep{flex-wrap:wrap}
 .sndpick{display:flex;gap:8px;align-items:center;flex:1;min-width:0;margin-left:6px}
 .sndpick select{min-height:40px;font-size:14px;flex:1;min-width:0;padding:0 8px}
@@ -321,27 +374,37 @@ body.playing .mist{display:none}
   <main id="setup" class="setup">
     <section class="card">
       <h2>Set up the game</h2>
-      <div class="step"><span class="stepn">1</span><h3>Who’s playing?</h3></div>
-      <div class="choice" id="pChoice" role="group" aria-label="Number of players"></div>
-      <div class="names" id="names"></div>
-      <div class="step"><span class="stepn s2">2</span><h3>Pick a play style</h3></div>
-      <div class="styles" role="group" aria-label="Play style">
-        <button class="opt stylecard" data-rule="classic"><b>Chord Collector</b><span>Score the moment you make a harmony. Your points are safe: no one can take them.</span></button>
-        <button class="opt stylecard" data-rule="chords"><b>Chord Breaker</b><span>Everything is scored after the last bridge, so you can break your rival’s chords.</span></button>
+      <div class="rainbow" aria-hidden="true"></div>
+      <div class="stepbox" style="--ac:var(--oct)">
+        <div class="step"><span class="stepn">1</span><h3>Who’s playing?</h3><div class="choice inl" id="pChoice" role="group" aria-label="Number of players"></div></div>
+        <div class="names" id="names"></div>
       </div>
-      <p class="note" style="margin-top:8px" id="ruleNote"></p>
-      <div id="tierBox"><div class="step"><span class="stepn s3">3</span><h3>Pick your harmonies</h3></div>
-      <div class="seg" role="group" aria-label="Harmonies" style="margin-top:10px"><button data-tier="simple">Simple · 3</button><button data-tier="pyth">Pythagorean · 7</button><button data-tier="all">Everything · 11</button></div>
-      <p class="note" style="margin-top:8px" id="tierNote"></p></div>
-      <div class="step sndstep"><span class="stepn s4" id="sndStepN">4</span><h3>Pick a sound</h3>
-        <div class="sndpick"><select data-set="vibe" aria-label="Sound palette" class="palTip"></select><select data-set="scale" aria-label="After each harmony" title="What plays after each harmony"></select><button class="ghostbtn sndTog" type="button">♪ On</button></div></div>
-      <div class="row" style="margin-top:16px">
+      <div class="stepbox" style="--ac:var(--fif)">
+        <div class="step"><span class="stepn">2</span><h3>Pick a play style</h3></div>
+        <div class="styles" role="group" aria-label="Play style">
+          <button class="opt stylecard" data-rule="classic"><b>Chord Collector</b><span>Score the moment you make a harmony. Your points are safe.</span></button>
+          <button class="opt stylecard" data-rule="chords"><b>Chord Breaker</b><span>Scored after the last bridge, so you can break your rival’s chords.</span></button>
+        </div>
+        <p class="note" style="margin-top:6px" id="ruleNote"></p>
+      </div>
+      <div class="stepbox" style="--ac:var(--fou)">
+        <div class="step"><span class="stepn">3</span><h3>Game length</h3><div class="choice inl" id="bChoice" role="group" aria-label="Bridges per player"></div></div>
+      </div>
+      <div class="stepbox" id="tierBox" style="--ac:var(--M6)">
+        <div class="step"><span class="stepn">4</span><h3>Pick your harmonies</h3></div>
+        <div class="seg" role="group" aria-label="Harmonies" style="margin-top:8px"><button data-tier="simple">Simple · 3</button><button data-tier="pyth">Pythagorean · 7</button><button data-tier="all">Everything · 11</button></div>
+      </div>
+      <div class="stepbox" style="--ac:var(--uni)">
+        <div class="step sndstep"><span class="stepn" id="sndStepN">5</span><h3>Pick a sound</h3>
+          <div class="sndpick"><select data-set="vibe" aria-label="Sound palette" class="palTip"></select><select data-set="scale" aria-label="After each harmony" title="What plays after each harmony"></select><button class="ghostbtn sndTog" type="button">♪ On</button></div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
         <button class="primary" id="startBtn">Begin the match</button>
+        <button class="ghostbtn resume hidden" id="resumeBtn" type="button"></button>
       </div>
-      <details class="more" id="moreOpts">
-        <summary><span>More options</span> <span class="note" id="moreSum"></span></summary>
-        <h3 style="margin-top:14px">Bridges for each player</h3>
-        <div class="choice" id="bChoice" role="group" aria-label="Bridges per player"></div>
+      <details class="adv" id="moreOpts">
+        <summary><span class="advicon" aria-hidden="true">⚙</span><span class="advt">Advanced options</span><span class="note" id="moreSum"></span><span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="advbody">
         <h3 style="margin-top:22px">Length of the sacred string</h3>
         <div class="choice" id="nChoice" role="group" aria-label="String length"></div>
         <p class="note" style="margin-top:8px" id="nNote"></p>
@@ -362,10 +425,12 @@ body.playing .mist{display:none}
         <h3 style="margin-top:22px">Match length</h3>
         <div class="seg" role="group" aria-label="Match length" style="margin-top:10px"><button data-match="one">One game</button><button data-match="swap">One game per player</button></div>
         <p class="note" style="margin-top:8px" id="matchNote"></p>
+        </div>
       </details>
     </section>
     <section class="card">
       <h2>How to play</h2>
+      <div class="rainbow r2" aria-hidden="true"></div>
       <div class="rules" id="rulesBox"></div>
     </section>
   </main>
@@ -1084,7 +1149,7 @@ $('soundBtn').onclick=()=>{setSound(!soundOn);persist()};
 $('newBtn').onclick=()=>openModal(`<h2 id="ovTitle">Start a new match?</h2><p class="sub" style="margin-top:10px">This match will be lost.</p><div class="row" style="margin-top:16px"><button class="primary" id="yesNew">New match</button><button class="ghostbtn" id="noNew">Keep playing</button></div>`,()=>{
   $('yesNew').onclick=()=>{stopFinale();closeModal();try{localStorage.removeItem(KEY_STATE)}catch(e){}S=null;show('setup');renderSetup()};$('noNew').onclick=closeModal});
 $('helpBtn').onclick=()=>openModal(`<h2 id="ovTitle">How to play</h2><div class="rules">${rulesHTML()}</div><div class="row" style="margin-top:16px"><button class="primary" id="okHelp">Got it</button></div>`,()=>{$('okHelp').onclick=closeModal});
-document.addEventListener('click',ev=>{const i=ev.target.closest('.info');document.querySelectorAll('.info.open').forEach(x=>{if(x!==i)x.classList.remove('open')});if(i)i.classList.toggle('open')});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.name.open'))document.querySelectorAll('.name.open').forEach(x=>{x.classList.remove('open');const d=x.querySelector('.cdot');d&&d.setAttribute('aria-expanded','false')});const i=ev.target.closest('.info');document.querySelectorAll('.info.open').forEach(x=>{if(x!==i)x.classList.remove('open')});if(i)i.classList.toggle('open')});
 let demoTimer=null;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-demo]');if(!b)return;const d=demo(b.dataset.demo);
   const box=b.closest('.rules');const line=box&&box.querySelector('.demoLine');
@@ -1133,13 +1198,21 @@ function harmonyRows(){
     :RATIOS.map(r=>[ratioH(r),r.pts,r.cls,`<b style="color:${r.css}">${r.name}.</b> ${{oct:'20 | 10, 12 | 6',fif:'12 | 8, 15 | 10',fou:'8 | 6, 20 | 15'}[r.cls]}`]);
   return rows.concat([[equalH(),ch?CW[3]:1,'uni',`<b style="color:var(--uni)">Equal${ch?'':' halves'}.</b> ${ch?'Both sides of a bridge the same length: 9 | 9.':'Two pieces of the same length: 6 | 6.'}`]]);
 }
+function howGrid(){
+  const ch=setup.rule==='chords';
+  const list=tierOn()?activeH().slice().sort((a,b)=>a.pts-b.pts||a.q*b.p-b.q*a.p).map(h=>({cls:h.cls,demo:`${h.p}:${h.q}`,r:`${h.p}:${h.q}`,nm:h.name,ex:h.ex,pts:h.pts}))
+    :RATIOS.map(r=>({cls:r.cls,demo:r.cls,r:`${r.p}:${r.q}`,nm:r.name,ex:{oct:'12 | 6',fif:'15 | 10',fou:'8 | 6'}[r.cls],pts:r.pts}));
+  list.push({cls:'uni',demo:'uni',r:'=',nm:ch?'Equal sides':'Equal halves',ex:'6 | 6',pts:ch?CW[3]:1});
+  return `<div class="hgrid">${list.map(h=>`<button class="lchip hcell c-${h.cls}" data-demo="${h.demo}" aria-label="Hear the ${h.nm.toLowerCase()}, ${h.r}"><span class="r">${h.r}</span><span class="nm">${h.nm}<small>${h.ex}</small></span><b>+${h.pts}</b></button>`).join('')}</div>`;
+}
 function howHTML(){
   const ch=setup.rule==='chords';
   return `<ol class="howto"><li>Take turns placing a <b>bridge</b> on the shared string. Each bridge cuts one piece into two.</li>
     <li>If the two pieces ${ch?'touching your bridge':'it makes'} are a <b>harmony</b>, you score. Rarer harmonies score more.</li>
     <li>${ch?'<b>Chord Breaker:</b> everything is scored after the last bridge, so a chord can be broken, or finished by someone else, right up to the end.':'<b>Chord Collector:</b> you score the moment you place, and those points are yours to keep.'} Most points wins.</li></ol>
-    ${harmonyTable(harmonyRows())}
-    <p class="note" style="margin-top:4px">Tap a ♪ harmony to hear it.</p><p class="demoLine" aria-live="polite"></p>`;
+    ${tierOn()?`<p class="note"><b style="color:var(--M6)">${TIERS[setup.tier].name} harmonies:</b> ${TIERS[setup.tier].blurb}.</p>`:''}
+    ${howGrid()}
+    <p class="note" style="margin-top:6px">Tap a harmony to hear it.</p><p class="demoLine" aria-live="polite"></p>`;
 }
 function rulesHTML(){
   const row=(chip,ex)=>`<div class="rule"><div>${chip}</div><div class="ex">${ex}</div></div>`;
@@ -1165,12 +1238,13 @@ function renderSetup(){
   const P=setup.P,cfg=(setup.rule==='chords'?chcfg(setup.tier,P):clcfg(setup.tier,P))||CONFIG[P];applyMode();
   for(let i=0;i<P;i++)if(setup.colors.slice(0,i).includes(setup.colors[i]))setup.colors[i]=PALETTE.map(p=>p.c).find(c=>!setup.colors.slice(0,P).includes(c));
   $('pChoice').innerHTML=[2,3,4].map(p=>{const ok=!!CONFIG[p];return `<button class="opt" data-p="${p}" aria-pressed="${p===P}" ${ok?'':'disabled'}><b>${p}</b><span>${ok?(p===2?'duel':p===3?'trio':'quartet'):'not balanced yet'}</span></button>`}).join('');
-  $('names').innerHTML=Array.from({length:P},(_,i)=>`<div class="name"><span class="dot" style="background:${setup.colors[i]}"></span><input type="text" maxlength="14" data-i="${i}" value="${esc(setup.names[i])}" aria-label="Player ${i+1} name">
+  $('names').style.gridTemplateColumns=`repeat(${Math.max(2,P)},minmax(0,1fr))`;
+  $('names').innerHTML=Array.from({length:P},(_,i)=>`<div class="name"><button type="button" class="dot cdot" data-pi="${i}" style="background:${setup.colors[i]};color:${setup.colors[i]}" aria-label="Choose a colour for player ${i+1}" aria-expanded="false" title="Choose a colour"></button><input type="text" maxlength="14" data-i="${i}" value="${esc(setup.names[i])}" aria-label="Player ${i+1} name">
     <div class="sw" role="group" aria-label="Colour for player ${i+1}">${PALETTE.map(p=>{const owner=setup.colors.slice(0,P).indexOf(p.c);
       const tk=owner>=0&&owner!==i;
       return `<button class="swatch${tk?' taken':''}" data-pi="${i}" data-c="${p.c}" title="${p.n}${tk?` (taken by ${esc(setup.names[owner]||NAMES[owner])})`:''}" aria-label="${p.n}${tk?', taken':''}" aria-pressed="${owner===i}" ${tk?'disabled':''} style="background:${p.c};color:${p.c}"></button>`}).join('')}</div></div>`).join('');
   const bs=Object.keys(cfg.bridges).map(Number).sort((a,b)=>a-b);if(!bs.includes(setup.B))setup.B=bs.includes(5)?5:bs[0];
-  $('bChoice').innerHTML=bs.map(b=>`<button class="opt" data-b="${b}" aria-pressed="${b===setup.B}"><b>${b}</b><span>${cfg.bridges[b].label} · ${b*P+(setup.rule==='chords'?CHX:0)} turns</span></button>`).join('');
+  $('bChoice').innerHTML=bs.map(b=>`<button class="opt" data-b="${b}" aria-pressed="${b===setup.B}" title="${b*P+(setup.rule==='chords'?CHX:0)} bridges in all"><b>${cfg.bridges[b].label}</b><span>${b}${bs.length>2?'':' each'}</span></button>`).join('');
   const lens=cfg.bridges[setup.B].lengths;const ns=Object.keys(lens).map(Number).sort((a,b)=>a-b);
   if(setup.n!=='random'&&!ns.includes(setup.n))setup.n='random';
   $('nChoice').innerHTML=`<div class="lrow"><span></span><div class="lbtns"><button class="opt" data-n="random" aria-pressed="${setup.n==='random'}"><b>✦</b><span>Oracle’s choice</span></button></div></div>`+
@@ -1181,17 +1255,21 @@ function renderSetup(){
   $('stoneNote').textContent=setup.custom?'Your own stones replace the Oracle’s while “Place the stones myself” is on.':setup.stones?((setup.rule==='chords'||setup.P===2)?`The Oracle sets 1 or 2 stones before each game, so every game starts differently. Each layout was checked, with snake order, to keep a single game within about a point between strong players.`:`The Oracle sets 1 or 2 stones before each game, so every game starts differently. The layouts are dealt as a set: once every player has opened a game, no one has been handed more advantage than anyone else.`):'Without stones every game uses the same bare string, and players simply take turns opening.';
   document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===setup.rule));
   $('ruleNote').textContent=setup.rule==='chords'&&!chcfg(setup.tier,P)?`Chord Breaker is tuned for 2 players so far; with ${P} the stones are dealt at random.`:'';$('ruleNote').classList.toggle('hidden',!$('ruleNote').textContent);
-  $('tierBox').hidden=!(setup.rule==='chords'||setup.P===2);$('sndStepN').textContent=$('tierBox').hidden?'3':'4';
+  $('tierBox').hidden=!(setup.rule==='chords'||setup.P===2);$('sndStepN').textContent=$('tierBox').hidden?'4':'5';
   document.querySelectorAll('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===setup.tier));
-  {const t=TIERS[setup.tier];$('tierNote').innerHTML=`<b>${t.name}:</b> ${t.blurb}.`;}
+
   document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.match===setupMatch()));
   $('matchNote').textContent=setupMatch()==='one'?`A match is one game${P===2?', played in snake order so neither seat starts ahead':''}. A tie goes to a deciding game.`:`A match is ${P} games, and each player opens one. Points add up across all ${P} games: the highest total wins.`;
   $('rulesBox').innerHTML=howHTML();
-  {const nm=setup.n==='random'?'Oracle’s string':`string of ${setup.n}`;$('moreSum').textContent=`${setup.B} bridges each · ${nm} · ${setup.custom?'your own stones':setup.stones?'stones on':'no stones'} · ${setupMatch()==='one'?'one game':'one game per player'}`}
+  {const sv=load(),r=$('resumeBtn');r.classList.toggle('hidden',!(sv&&CONFIG[sv.P]));if(sv)r.textContent=`↩ Continue: ${sv.names.map(x=>x).join(' vs ')}`}
+  {const nm=setup.n==='random'?'Oracle’s string':`string of ${setup.n}`;$('moreSum').textContent=`${nm} · ${setup.custom?'your own stones':setup.stones?'stones on':'no stones'} · ${setupMatch()==='one'?'one game':'one game per player'}`}
   $('pChoice').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{setup.P=+b.dataset.p;renderSetup()});
   $('bChoice').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{setup.B=+b.dataset.b;renderSetup()});
   $('nChoice').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{setup.n=b.dataset.n==='random'?'random':+b.dataset.n;renderSetup()});
   updateCustom();
+  $('names').querySelectorAll('.cdot').forEach(d=>d.onclick=ev=>{ev.stopPropagation();const nm=d.closest('.name'),open=!nm.classList.contains('open');
+    $('names').querySelectorAll('.name.open').forEach(x=>{x.classList.remove('open');x.querySelector('.cdot').setAttribute('aria-expanded','false')});
+    if(open){nm.classList.add('open');d.setAttribute('aria-expanded','true');const f=nm.querySelector('.swatch[aria-pressed=true]');f&&f.focus()}});
   $('names').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{setup.names[+inp.dataset.i]=inp.value});
   $('names').querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{const i=+b.dataset.pi,c=b.dataset.c;
     if(setup.colors.slice(0,setup.P).some((x,k)=>k!==i&&x===c))return;setup.colors[i]=c;renderSetup();const f=$('names').querySelector(`.swatch[data-pi="${i}"][data-c="${c}"]`);f&&f.focus()});
@@ -1239,8 +1317,9 @@ function readMode(raw){try{const md=JSON.parse(raw||'null');if(md){kid=!!md.kid;
 try{readMode(localStorage.getItem(KEY_MODE))}catch(e){}
 setSound(soundOn);fillSound();
 applyMode();
-const saved=load();
-if(saved&&CONFIG[saved.P]){S=saved;show('game');render();if(gameOver())setTimeout(endGame,300)}else{renderSetup();show('setup')}
+/* the game always opens on the setup page; a saved match can be picked up with Continue */
+renderSetup();show('setup');
+$('resumeBtn').onclick=()=>{const sv=load();if(!(sv&&CONFIG[sv.P]))return;S=sv;show('game');render();if(gameOver())setTimeout(endGame,300)};
 /* The Dr Ecco page shows the game in an iframe and can also open it in a popup. Both copies share storage,
    so a change in one (mute, preview, kid mode, or a bridge placed) is mirrored in the other. */
 addEventListener('storage',e=>{

@@ -23,8 +23,9 @@ ratios, like 2:1 and 3:2. Here the players share one string and take turns divid
 - **Sacred stones** (grey diamonds) are set before each game. They split the string like bridges but
   belong to no one.
 - The harmonies in play and their points are always shown beside the scores. Tap one to hear it.
-- On the setup screen, pick the players, a play style and a harmony set. Bridges, string length, stones
-  and match length are under **More options**.
+- The game opens on the setup screen: pick the players, a play style, the game length (Quick or Long), a
+  harmony set and a sound. String length, stones and match length are under **Advanced options**. A saved
+  match can be picked up with **Continue**.
 
 ## Play style 1: Chord Collector
 
