@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy MoDster</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+
+  <aside class="player p0" id="pl0">
+    <div class="pcard">
+      <div class="pname" id="name0">Player 1</div>
+      <div class="stars"><span id="st0">0</span><small>of 6 stars</small></div>
+      <div class="badge">Your turn</div>
+    </div>
+    <div class="note" id="note0"></div>
+  </aside>
+
+  <main class="mid">
+    <div class="titlebar">
+      <h1>Candy MoDster</h1>
+      <div class="tools">
+        <button class="sound" id="rulesBtn">How to play</button>
+        <button class="sound" id="restartBtn">Restart</button>
+        <button class="sound" id="menuBtn">Menu</button>
+        <button class="sound" id="soundBtn" aria-pressed="false">Sound: off</button>
+      </div>
+    </div>
+    <div class="top">
+      <svg class="monster" id="monster" viewBox="0 0 220 240" aria-hidden="true">
+        <g class="body">
+          <path d="M60 52 L48 14 L82 40 Z" fill="#5b3fd6"/>
+          <path d="M160 52 L172 14 L138 40 Z" fill="#5b3fd6"/>
+          <ellipse cx="110" cy="138" rx="92" ry="96" fill="#7b5cff" stroke="#2a1b5a" stroke-width="6"/>
+          <ellipse cx="110" cy="170" rx="56" ry="50" fill="#a996ff"/>
+          <path d="M22 150 Q-4 170 14 196" stroke="#2a1b5a" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <path d="M198 150 Q224 170 206 196" stroke="#2a1b5a" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <g class="eye"><circle cx="110" cy="92" r="34" fill="#fff" stroke="#2a1b5a" stroke-width="6"/><circle cx="114" cy="96" r="13" fill="#2a1b5a"/></g>
+          <ellipse class="mouth" cx="110" cy="160" rx="38" ry="14" fill="#2a1b5a"/>
+          <rect x="94" y="146" width="10" height="10" rx="2" fill="#fff"/>
+          <rect x="116" y="146" width="10" height="10" rx="2" fill="#fff"/>
+        </g>
+      </svg>
+      <div class="bubble" id="bubble">Hi!</div>
+    </div>
+    <div class="table" id="table" aria-live="polite"></div>
+    <div class="jars" id="jars"></div>
+    <div class="pack hide" id="pack" aria-live="polite">
+      <div class="pk-jar"><svg viewBox="0 0 200 240" aria-hidden="true"><rect x="38" y="10" width="124" height="30" rx="10" id="pkLid" fill="#ffd23f" stroke="#2a1b5a" stroke-width="8"/><path d="M48 44 h104 v18 q36 20 36 70 v70 q0 30 -30 30 h-116 q-30 0 -30 -30 v-70 q0 -50 36 -70 z" fill="#e8f7ff" stroke="#2a1b5a" stroke-width="8"/></svg><span class="pk-q">?</span></div>
+      <div class="pk-bag" id="pkBag"><div class="pk-handle"></div><div class="pk-slots" id="pkSlots"></div><div class="pk-tag" id="pkTag">bag of 6</div></div>
+      <div class="pk-caption" id="pkCap"></div>
+      <div class="pk-fly" id="pkFly"></div>
+    </div>
+  </main>
+
+  <aside class="player p1" id="pl1">
+    <div class="pcard">
+      <div class="pname" id="name1">Player 2</div>
+      <div class="stars"><span id="st1">0</span><small>of 6 stars</small></div>
+      <div class="badge">Your turn</div>
+    </div>
+    <div class="note" id="note1"></div>
+  </aside>
+
+  <section class="bar">
+    <div class="prompt" id="prompt"></div>
+    <div class="row">
+      <div class="box bagsbox">
+        <div class="lbl">Bag it: how many candies in each bag?</div>
+        <div class="bagbtns" id="bagbtns"></div>
+      </div>
+      <div class="box guessbox">
+        <div class="lbl" id="guessLbl">Or guess the number</div>
+        <div class="gtop"><div class="display" id="display"></div><button class="gbtn" id="guessBtn">Guess!</button></div>
+        <div class="keys" id="keys"></div>
+        <div class="err" id="err"></div>
+      </div>
+      <div class="box helper" id="helper">
+        <div class="hhead"><div class="lbl" id="helpLbl">Still possible</div><button class="htoggle" id="helpBtn" aria-pressed="false">Show</button></div>
+        <div class="hgrid" id="hgrid"></div>
+        <div class="hhint" id="hhint">Stuck? Tap <b>Show</b> to see which numbers could still be in this jar.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay"></div>
+  <div class="confetti" id="confetti"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
