@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City Sleuth — Satellite City Deduction Game</title>
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header Bar -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🛰️</span>
+        <div>
+          <h1>City Sleuth</h1>
+          <span class="brand-sub">2-Player Satellite Deduction</span>
+        </div>
+      </div>
+
+      <div id="turn-banner" class="turn-banner player-a">
+        <span id="turn-badge" class="turn-badge">PLAYER A</span>
+        <span id="turn-instruction" class="turn-instruction">Guess a city (optional), or pick a hint to end turn</span>
+        <button id="btn-end-turn" class="end-turn-btn hidden" type="button" title="Finish guessing and pass turn">End Turn ⏭</button>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="scoreboard" aria-label="Session Score">
+          <button id="pill-score-a" type="button" class="score-pill score-a" title="Click to rename Player 1"><span id="name-a">Player A</span>: <strong id="score-a">0</strong><span id="guesses-a" class="guess-pip"></span></button>
+          <button id="pill-score-b" type="button" class="score-pill score-b" title="Click to rename Player 2"><span id="name-b">Player B</span>: <strong id="score-b">0</strong><span id="guesses-b" class="guess-pip"></span></button>
+        </div>
+
+        <button id="btn-fullscreen" class="hdr-btn" type="button" title="Toggle Fullscreen">⛶ Full</button>
+        <button id="btn-rules" class="hdr-btn" type="button">? Rules</button>
+        <button id="btn-new" class="hdr-btn hdr-btn-primary" type="button">New</button>
+      </div>
+    </header>
+
+    <!-- Game Options Ribbon -->
+    <div id="settings-bar" aria-label="Game Settings">
+      <div class="settings-group">
+        <span class="settings-label">Mode</span>
+        <div id="mode-select" class="custom-select" data-value="capitals">
+          <button type="button" class="hdr-select custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" title="Game Mode">
+            <span class="custom-select-label">Capitals</span>
+            <span class="custom-select-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="custom-select-menu hidden" role="listbox" aria-label="Game Mode">
+            <button type="button" class="custom-select-opt selected" role="option" data-value="capitals">Capitals</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="urban">Urban Areas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">Difficulty</span>
+        <div id="diff-select" class="custom-select" data-value="easiest">
+          <button type="button" class="hdr-select custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" title="Difficulty">
+            <span class="custom-select-label">Easiest (Top 10)</span>
+            <span class="custom-select-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="custom-select-menu hidden" role="listbox" aria-label="Difficulty">
+            <button type="button" class="custom-select-opt selected" role="option" data-value="easiest">Easiest (Top 10)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="easy">Easy (Top 25)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="medium">Medium (Top 50)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="hard">Hard (Top 100)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="extreme" id="opt-extreme">Extreme (All 195)</button>
+          </div>
+        </div>
+      </div>
+
+      <span class="settings-divider" aria-hidden="true"></span>
+
+      <div class="settings-group">
+        <span class="settings-label">Guess Timing</span>
+        <div id="guess-order-toggle" class="segmented-toggle" role="group" aria-label="Guess timing relative to hint">
+          <button type="button" class="seg-btn active" data-order="before" aria-pressed="true">Before Hint</button>
+          <button type="button" class="seg-btn" data-order="after" aria-pressed="false">After Hint</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">Max Guesses</span>
+        <div id="max-guesses-select" class="custom-select" data-value="unlimited">
+          <button type="button" class="hdr-select custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" title="Max Guesses per Player (per Round)">
+            <span class="custom-select-label">Unlimited</span>
+            <span class="custom-select-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="custom-select-menu hidden" role="listbox" aria-label="Max Guesses per Player">
+            <button type="button" class="custom-select-opt" role="option" data-value="1">1</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="2">2</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="3">3</button>
+            <button type="button" class="custom-select-opt selected" role="option" data-value="unlimited">Unlimited</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Game Stage -->
+    <main id="stage">
+      <!-- LEFT PANEL: Possible Answers (City, Country) -->
+      <section id="panel-answers" class="panel panel-left">
+        <div class="panel-header">
+          <div>
+            <h2>Possible Answers</h2>
+            <p id="answers-subtitle" class="panel-hint">Player A: click your guess!</p>
+          </div>
+          <span id="answers-count" class="count-chip">25</span>
+        </div>
+
+        <div class="search-wrap">
+          <input id="search-input" type="text" placeholder="Filter city or country..." autocomplete="off" aria-label="Filter cities or countries">
+          <button id="search-clear" type="button" title="Clear filter" aria-label="Clear filter">&times;</button>
+        </div>
+
+        <div id="answers-list" class="answers-list" role="list"></div>
+      </section>
+
+      <!-- CENTER PANEL: Unlabeled Satellite Map + Disclosed Clues Feed -->
+      <section id="panel-center" class="panel panel-center">
+        <div id="map-shell">
+          <div id="map"></div>
+
+          <!-- Top-left Map HUD -->
+          <div class="map-hud-top">
+            <span id="zoom-pill" class="map-pill">Zoom 18 · Max Out: 18 (Rooftop View)</span>
+            <span id="clock-pill" class="map-pill map-pill-clock hidden">🕒 --:--:--</span>
+          </div>
+
+          <!-- Compass-edge directional clue badges -->
+          <div id="map-compass-badges" class="map-compass-badges"></div>
+
+          <!-- Feedback toast -->
+          <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+          <!-- 5-second Landmark / Monument Jump countdown banner -->
+          <div id="monument-banner" class="monument-banner hidden" role="status" aria-live="polite">
+            <span id="monument-banner-text">🏛️ Satellite Jump</span>
+            <span id="monument-countdown" class="countdown-pill">5s</span>
+          </div>
+
+          <!-- 5-second Flash overlay (Currency Bill OR National Flag) -->
+          <div id="flash-overlay" class="bill-overlay hidden" role="status" aria-live="polite">
+            <div class="bill-card">
+              <div class="bill-head">
+                <span id="flash-title">💵 Currency Bill</span>
+                <span id="flash-countdown" class="countdown-pill">5s</span>
+              </div>
+              <div id="flash-stage" class="bill-stage"></div>
+              <div class="bill-progress"><div id="flash-bar" class="bill-bar"></div></div>
+            </div>
+          </div>
+
+          <!-- Pre-game Start Overlay (hides map until players pick settings & click Ready) -->
+          <div id="start-overlay" class="start-overlay" role="button" tabindex="0" aria-label="Select settings then click here when ready">
+            <div class="start-card">
+              <div class="start-icon" aria-hidden="true">🛰️</div>
+              <h2>City Sleuth</h2>
+              <p class="start-prompt">Select settings then click here when ready</p>
+              <div id="start-settings-summary" class="start-summary">Capitals · Easiest (Top 10) · Guess Before Hint · Unlimited Guesses</div>
+              <span class="start-cta">▶ Start Game</span>
+            </div>
+          </div>
+
+          <!-- Victory overlay -->
+          <div id="win-overlay" class="win-overlay hidden">
+            <div class="win-card">
+              <div class="win-trophy">🏆</div>
+              <h2 id="win-title">Player A Wins!</h2>
+              <p id="win-city" class="win-city">Tokyo, Japan</p>
+              <p id="win-stats" class="win-stats"></p>
+              <div class="win-actions">
+                <button id="btn-inspect-map" class="win-btn win-btn-secondary" type="button">Inspect Map</button>
+                <button id="btn-play-again" class="win-btn win-btn-primary" type="button">Play Next Round</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclosed Clues Board -->
+        <div id="clues-section">
+          <div class="clues-header">
+            <h3>Disclosed Clues</h3>
+            <span id="clues-count" class="count-chip">0 revealed</span>
+          </div>
+          <div id="clues-feed" class="clues-feed">
+            <div class="clues-empty">No clues disclosed yet. <strong>Player A</strong> can optionally guess on the left, or pick a hint on the right to start!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Selectable Hints -->
+      <section id="panel-hints" class="panel panel-right">
+        <div class="panel-header">
+          <div>
+            <h2>Hints</h2>
+            <p id="hints-subtitle" class="panel-hint">Pick a hint to end your turn</p>
+          </div>
+          <span id="round-chip" class="count-chip">Turn 1</span>
+        </div>
+
+        <div class="hint-tabs" role="tablist">
+          <button class="hint-tab active" data-cat="all" type="button">All (24)</button>
+          <button class="hint-tab" data-cat="map" type="button">Map</button>
+          <button class="hint-tab" data-cat="people" type="button">Culture</button>
+          <button class="hint-tab" data-cat="economy" type="button">Stats</button>
+          <button class="hint-tab" data-cat="geo" type="button">Geo</button>
+        </div>
+
+        <div id="hints-list" class="hints-list"></div>
+      </section>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="rules-title">How to Play City Sleuth</h2>
+          <button id="btn-close-rules" class="close-x" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>A secret world city is shown in the center as an <strong>unlabeled satellite map</strong>. Two players alternate turns trying to deduce the city first!</p>
+          <ol>
+            <li><strong>Optional Guess:</strong> Before picking a hint (or after, depending on settings), you may click one <code>(City, Country)</code> on the left list to guess. If you're right, you win immediately! Wrong guesses are <strong>crossed off</strong> so they cannot be picked again and grant a <strong>free Max Zoom-Out increase</strong>.</li>
+            <li><strong>Pick a Hint (Ends Your Turn):</strong> Whenever you're ready—whether you guessed wrong or didn't guess—click any hint on the right. The clue is revealed to both players and your turn ends.</li>
+            <li><strong>Next Player's Turn:</strong> Play passes to the other player, who gets an optional guess and then picks the next hint!</li>
+          </ol>
+          <p class="modal-tip"><strong>Strategy tip:</strong> Because your opponent gets the very next guess after your hint, choose clues carefully—give away too much and they'll win right away!</p>
+          <p class="modal-modes"><strong>Modes:</strong> Capital Cities (up to all 195 countries) or Top Urban Areas (up to Top 200). <strong>Difficulties:</strong> Easiest (Top 10), Easy (Top 25), Medium (Top 50), Hard (Top 100), Extreme (All 195 / Top 200).</p>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-rules-ok" class="win-btn win-btn-primary" type="button">Got It — Back to Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player Name Entry Modal (first turn of each player) -->
+    <div id="name-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+      <form id="name-modal-form" class="modal-card name-modal-card player-a">
+        <div class="name-modal-badge" id="name-modal-badge">PLAYER 1</div>
+        <h2 id="name-modal-title">Enter Your Name</h2>
+        <p id="name-modal-sub" class="name-modal-sub">It's your first turn! Enter your name for the scoreboard and clue log.</p>
+        <input id="name-modal-input" class="name-modal-input" type="text" maxlength="18" placeholder="Player A" autocomplete="off">
+        <div class="name-modal-actions">
+          <button id="btn-name-save" class="win-btn win-btn-primary" type="submit">Start My Turn</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirm Setting Change & Game Reset Modal -->
+    <div id="confirm-reset-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title">
+      <div class="modal-card confirm-modal-card">
+        <div class="confirm-icon" aria-hidden="true">⚠️</div>
+        <h2 id="confirm-reset-title">Reset Current Game?</h2>
+        <p id="confirm-reset-msg" class="name-modal-sub">Changing this setting will reset the current game in progress. Are you sure you want to change it?</p>
+        <div class="name-modal-actions">
+          <button id="btn-confirm-cancel" class="win-btn win-btn-secondary" type="button">Cancel</button>
+          <button id="btn-confirm-ok" class="win-btn win-btn-danger" type="button">Change &amp; Reset Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded Iframe Popup Handoff Overlay -->
+    <div id="popup-handoff-overlay" class="handoff-overlay hidden" role="status" aria-live="polite">
+      <div class="handoff-card">
+        <div class="handoff-icon" aria-hidden="true">🪟</div>
+        <h2>Playing in Popup Window</h2>
+        <p>Your active game has moved to the popup window. Close the popup window anytime to seamlessly resume right here with all clues and scores intact.</p>
+        <button id="btn-resume-here" class="win-btn win-btn-primary" type="button">Resume Here Instead</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="borders.js"></script>
+  <script src="rivers.js"></script>
+  <script src="waters.js"></script>
+  <script src="parks.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
