@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Target Draft — Territory</title><link rel="icon" href="data:,"><style>
+:root{font:14px 'Segoe UI',Arial,sans-serif;color:#25353d;background:#f4f5f2;--p1:#17667e;--p2:#9a4c20;--border:#c8d2d1}*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:12px 20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;gap:12px}h1{font:600 27px Georgia,serif;margin:0}h1 small{font:12px 'Segoe UI',sans-serif;color:#5d7279;margin-left:10px}button,input,select{font:inherit;color:inherit;padding:7px 10px;border:1px solid #9cacae;background:white;border-radius:5px}button{cursor:pointer}button:hover:not(:disabled){background:#e5efef}button:disabled{cursor:default;opacity:.55}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #be872c;outline-offset:2px}[hidden]{display:none!important}.primary{background:#245b67;color:white;border-color:#245b67}.primary:hover:not(:disabled){background:#174653}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);gap:24px;margin-top:12px}.board-panel{min-width:0}.targetline{display:flex;align-items:center;gap:16px;margin-bottom:9px;min-height:48px}.target{font-size:36px;font-weight:700;color:#245b67}.eyebrow{font-size:11px;color:#5b737c}.turn{font-size:18px;font-weight:600}.muted{font-size:12px;color:#5b737c}h2{font-size:14px;margin:0 0 8px}.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--cols),minmax(0,1fr));gap:4px;width:min(100%,calc(100dvh - 285px));aspect-ratio:1;padding:3px;background:#dce3df;border:1px solid #c4cfca;border-radius:5px}.cell{width:100%;min-width:0;padding:0;font-size:clamp(17px,2.8vh,26px);font-weight:600;border:1px solid #a4b4b4;position:relative}.cell.reachable{border:2px solid #245b67;background:#fff}.cell.unreachable{background:#edf0ed;color:#5c6a6d;opacity:.75}.cell.chosen{outline:3px solid #ba831e;outline-offset:-3px;background:#fff1ce}.cell.owned{opacity:1;font-size:12px;border:1px solid currentColor}.cell.p1{background:#d9edf3;color:var(--p1)}.cell.p2{background:#f3e3d8;color:var(--p2)}.cell.owned small{display:block;font-size:11px;font-weight:400}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#586e74;margin:7px 0}.p1-label{color:var(--p1)}.p2-label{color:var(--p2)}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.sidebar{display:flex;flex-direction:column;gap:9px;max-height:calc(100dvh - 85px);min-height:0;overflow:auto}.player{background:white;border:1px solid var(--border);border-radius:5px;padding:10px;min-width:0}.player.active{outline:2px solid #245b67;outline-offset:-2px}.player.winner{background:#e6eee2}.player h2{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.score{font-size:27px;font-weight:600}.distance{font-size:12px;color:#5b737c;font-weight:400}.expression{font-size:12px;line-height:1.5;max-height:32px;overflow:auto;overflow-wrap:anywhere}.hand{display:flex;flex-wrap:wrap;gap:4px;max-height:36px;overflow:auto;margin-top:7px}.chip{font-size:15px;padding:4px 8px;min-height:30px;border:1px solid #a3b3b6;border-radius:4px;background:white}.chip.in-pair{outline:2px solid #a16b13;background:#fff0c9}.chip small{font-size:10px}.composer{flex-shrink:0;max-height:205px;overflow:auto;padding:10px;border:1px solid var(--border);background:#e8eeeb;border-radius:5px}.composer .controls{margin-top:6px}.composer h2{margin-bottom:5px;font-size:13px}.preview{font-size:13px;line-height:1.5;max-height:65px;overflow:auto;overflow-wrap:anywhere;margin-top:6px}.status{font-size:12px;line-height:1.4;min-height:17px}.history-section{border-top:1px solid var(--border);padding-top:8px;min-height:60px;flex:1;display:flex;flex-direction:column;overflow:hidden}.history{padding-left:23px;font-size:11px;line-height:1.5;overflow:auto;margin:0;min-height:0}.history li{margin-bottom:4px}.settings{padding:12px;background:#e6eeea;margin-top:10px}.fields{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.fields label{display:flex;flex-direction:column;gap:4px;font-size:12px}.fields input{width:80px}.fields select{max-width:100%}.error{color:#9a382b;font-size:12px}.pair-note{font-size:11px;color:#52676d}.pending-chip{border-style:dashed}.basic-link{font-size:12px;color:#245b67}.header-actions{display:flex;align-items:center;gap:14px}
+@media(max-width:899px){main{padding:12px}.layout{grid-template-columns:1fr}.board{width:min(100%,540px)}.sidebar{max-height:none;overflow:visible}.history{max-height:150px}.history-section{display:block}}@media(max-width:520px){h1{font-size:24px}h1 small{display:block;margin:3px 0 0}.header-actions{gap:7px;flex-direction:column}.cell{font-size:19px}.cell.owned{font-size:10px}.cell.owned small{font-size:9px}.board{gap:3px}.controls button{font-size:12px}.fields label{max-width:100%}}
+</style></head><body><main>
+<header><h1>Target Draft <small>Territory</small></h1><div class="header-actions"><button id="setup-toggle">Setup / New game</button></div></header>
+<section id="settings" class="settings" hidden><div class="fields">
+<label>Board<select id="size-input"><option value="8">8 × 8</option><option value="10">10 × 10</option></select></label>
+<label>Target<input id="target-input" type="number" min="2" max="200" value="200"></label><label>Minimum<input id="min-input" type="number" min="2" max="10" value="2"></label><label>Maximum<input id="max-input" type="number" min="2" max="10" value="10"></label>
+<label>Arithmetic<select id="scoring-input"><option value="manual">Choose your pair</option><option value="auto">Easy — automatic pair</option></select></label>
+<label>Opening order<select id="opening-input"><option value="balanced">P1 → P2 → P2, then alternate</option><option value="alternate">Alternate from the start</option></select></label>
+<label>Opponent<select id="mode-input"><option value="ai">Computer — you start</option><option value="ai-first">Computer — you go second</option><option value="local" selected>Local two-player</option></select></label><button id="start" class="primary">Start match</button>
+</div><p id="setup-error" class="error"></p></section>
+<div class="layout"><section class="board-panel"><div class="targetline"><div><span class="eyebrow">TARGET </span><span id="target" class="target">200</span></div><div><div id="turn" class="turn" role="status" aria-live="polite"></div><div id="mode" class="muted"></div></div></div>
+<h2 id="board-label">Choose a starting card</h2><div id="pool" class="board" aria-label="Public number board"></div><div class="legend"><span class="p1-label">■ P1 territory</span><span class="p2-label">■ P2 territory</span><span>Outlined cards: your available edge</span></div>
+<div class="controls"><button id="pick" class="primary" disabled>Take selected card</button><button id="pass">Pass</button><button id="undo">Undo turn</button><button id="rematch">Play again</button></div>
+</section><aside class="sidebar" aria-label="Scores and history"><div id="players"></div><section id="composer" class="composer"><h2>Your arithmetic</h2><div id="pair-note" class="pair-note"></div><div id="draft-hand" class="hand"></div><div class="controls"><button id="addition">Addition only</button></div><div id="preview" class="preview" aria-live="polite"></div></section><div id="status" class="status" aria-live="polite"></div><div class="history-section"><h2>Pick history</h2><ol id="history" class="history"></ol></div></aside></div>
+</main><script>
+(function installTargetDraft(root){'use strict';
+const EXAMPLE=['A','A',2,3,4,5,5,7,8,9];
+const SUITS=[{symbol:'♠',name:'Spades'},{symbol:'♥',name:'Hearts'},{symbol:'♣',name:'Clubs'},{symbol:'♦',name:'Diamonds'}];
+const DEFAULT=['A',2,3,4,5,6,7,8,9,10];
+const limit=value=>value===true?1:value===false?0:Number(value);
+function parse(text,maxCards=40){const a=text.trim().split(/[\s,;]+/).filter(Boolean).map(v=>v.toUpperCase()==='A'?'A':Number(v));if(a.length<2||a.length>maxCards)throw Error('Use 2–'+maxCards+' shared cards.');if(a.some(v=>v!=='A'&&(!Number.isInteger(v)||v<2||v>10)))throw Error('Cards must be A or a number from 2 to 10.');if(a.filter(v=>v==='A').length>4)throw Error('Use at most four Aces, as in four suits.');return a;}
+function initial(ranks=DEFAULT,target=21,multiply=0){const items=ranks.map(c=>typeof c==='object'?c:{rank:c});const parsed=parse(items.map(c=>c.rank).join(','),100);if(!Number.isInteger(target)||target<2||target>200)throw Error('Target must be a whole number from 2 to 200.');const multiplications=limit(multiply);if(!Number.isInteger(multiplications)||multiplications<0||multiplications>10)throw Error('Use 0–10 pair multiplications.');return {cards:items.map((c,id)=>({rank:parsed[id],suit:c.suit??null,id})),target,multiply:multiplications>0,multiplications,hands:[[],[]],turn:0,winner:null,reason:'',log:[]};}
+function deal(suits=1,perSuit=10,target=21,multiplications=0,rng=Math.random){if(!Number.isInteger(suits)||suits<1||suits>4)throw Error('Choose 1–4 suits.');if(!Number.isInteger(perSuit)||perSuit<2||perSuit>10)throw Error('Choose 2–10 cards per suit.');const cards=[];for(let suit=0;suit<suits;suit++){const ranks=DEFAULT.slice();if(perSuit<10)for(let i=ranks.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[ranks[i],ranks[j]]=[ranks[j],ranks[i]];}for(const rank of DEFAULT.filter(r=>ranks.slice(0,perSuit).includes(r)))cards.push({rank,suit});}return {...initial(cards,target,multiplications),setup:{suits,perSuit}};}
+function label(c){return String(c.rank)+(c.suit===null||c.suit===undefined?'':SUITS[c.suit].symbol);}
+// Each multiplication is a disjoint pair, never a chain. Search numeric
+// multisets to avoid treating equivalent same-valued cards as new arithmetic.
+function arithmetic(cards,target,multiply,all=false){
+ const maxPairs=Math.min(limit(multiply),Math.floor(cards.length/2)),aces=cards.map((c,i)=>c.rank==='A'?i:-1).filter(i=>i>=0),results=new Map();let closest=null;
+ function record(values,pairs,total){const distance=Math.abs(target-total);if(!all&&closest&&(distance>closest.distance||(distance===closest.distance&&total>=closest.total)))return;
+ const used=new Set(pairs.flat()),name=i=>label(cards[i])+(cards[i].rank==='A'?'('+values[i]+')':'');
+ const terms=pairs.map(([i,j])=>'('+name(i)+' × '+name(j)+')');for(let i=0;i<cards.length;i++)if(!used.has(i))terms.push(name(i));const result={total,distance,expression:terms.join(' + ')||'0',pair:pairs.length===1?pairs[0].map(i=>cards[i].id):null,pairs:pairs.map(pair=>pair.map(i=>cards[i].id)),values:values.slice()};
+ if(all&&!results.has(total))results.set(total,result);if(!closest||distance<closest.distance||(distance===closest.distance&&total<closest.total))closest=result;
+ }
+ for(let mask=0;mask<2**aces.length;mask++){
+  const values=cards.map(c=>c.rank==='A'?1:c.rank);aces.forEach((i,j)=>{if(mask&2**j)values[i]=11;});const sum=values.reduce((a,b)=>a+b,0);record(values,[],sum);if(!all&&closest.distance===0)break;
+  const seen=new Set();
+  function visit(indices,remaining,pairs,total){
+   if(!remaining||indices.length<2)return;
+   // Only pairs containing a 1 can lower the sum, and each lowers it by one.
+   if(!all){const lower=total-Math.min(remaining,indices.filter(i=>values[i]===1).length);if(lower>target+closest.distance)return;}
+   const key=indices.map(i=>values[i]).sort((a,b)=>a-b).join(',')+'/'+remaining+'/'+total;if(seen.has(key))return;seen.add(key);
+   const i=indices[0],rest=indices.slice(1),tried=new Set();
+   const partners=rest.slice().sort((a,b)=>Math.abs(target-(total+values[i]*values[a]-values[i]-values[a]))-Math.abs(target-(total+values[i]*values[b]-values[i]-values[b])));
+   for(const j of partners){if(tried.has(values[j]))continue;tried.add(values[j]);const nextPairs=pairs.concat([[i,j]]),nextTotal=total+values[i]*values[j]-values[i]-values[j];record(values,nextPairs,nextTotal);if(!all&&closest.distance===0)return;visit(rest.filter(k=>k!==j),remaining-1,nextPairs,nextTotal);if(!all&&closest.distance===0)return;}
+   visit(rest,remaining,pairs,total);
+  }
+  if(maxPairs)visit(values.map((_,i)=>i),maxPairs,[],sum);if(!all&&closest.distance===0)break;
+ }
+ return all?[...results.values()].sort((a,b)=>a.distance-b.distance||a.total-b.total):closest;
+}
+function combinations(cards,target,multiply=0){return arithmetic(cards,target,multiply,true);}
+function best(s,p){return arithmetic(s.hands[p],s.target,s.multiplications??s.multiply);}
+function available(s){const taken=new Set(s.hands.flat().map(c=>c.id));return s.cards.filter(c=>!taken.has(c.id));}
+function frozen(s,id,player=s.turn){return s.variant==='freeze'&&(s.blocked?.[player]||[]).includes(id);}
+function legal(s,player=s.turn){return available(s).filter(c=>!frozen(s,c.id,player));}
+function canThaw(s,player=s.turn){return available(s).some(c=>frozen(s,c.id,player));}
+function actions(s){if(s.winner!==null)return [];const a=legal(s).map(c=>({type:'pick',id:c.id}));if(s.variant==='freeze'){if(canThaw(s))a.push({type:'thaw'});if(!a.length)a.push({type:'pass'});if(s.bans[s.turn]>0){const ranks=[...new Set(legal(s,1-s.turn).map(c=>c.rank))];if(ranks.length>1)for(const rank of ranks)a.push({type:'ban',rank});}}return a;}
+function withVariant(s,variant='basic'){if(!['basic','freeze'].includes(variant))throw Error('Unknown variant.');if(variant==='freeze'&&s.multiplications>1)throw Error('Freeze grid allows at most one pair multiplication.');return {...s,variant,rules:'rank-freeze-unlimited-thaw-v3',columns:Math.ceil(Math.sqrt(s.cards.length)),openingRule:'standard',blocked:[[],[]],thaws:[null,null],bans:[2,2]};}
+function grid(size=4,target=21,pairs=0,charges=2,rng=Math.random,range={min:1,max:10}){if(!Number.isInteger(range.min)||!Number.isInteger(range.max)||range.min<1||range.max>10||range.min>range.max)throw Error('Number range must be within 1–10 (1 means Ace).');if(!Number.isInteger(size)||size<2||size>10)throw Error('Grid size must be 2–10.');if(!Number.isInteger(charges)||charges<0||charges>5)throw Error('Special actions must be 0–5.');let aces=0;const ranks=Array.from({length:size*size},()=>{let rank=Math.floor(rng()*(range.max-range.min+1))+range.min;if(rank===1){if(aces>=4){if(range.max===1)throw Error('At most four Aces are allowed.');rank=Math.max(2,range.min);}else aces++;}return rank===1?'A':rank;});return {...withVariant(initial(ranks,target,pairs),'freeze'),rankRange:{...range},charges,thaws:[null,null],bans:[charges,charges]};}
+function finishClosest(s,reason){const a=best(s,0).distance,b=best(s,1).distance;s.winner=a===b?'draw':a<b?0:1;s.reason=reason+(a===b?' Equal distance: draw.':' Closest total wins.');return s;}
+function settle(s){if(!available(s).length)return finishClosest(s,'Shared cards exhausted.');return s;}
+function act(s,action){if(action.type==='pick')return step(s,action.id);if(!actions(s).some(a=>a.type===action.type&&a.rank===action.rank))throw Error('Action unavailable.');const z={...s,thaws:s.thaws.slice(),bans:s.bans.slice(),blocked:s.blocked.map(a=>a.slice()),log:s.log.slice(),turn:1-s.turn};if(action.type==='thaw')z.blocked[s.turn]=[];else if(action.type==='ban'){z.bans[s.turn]--;z.blocked[1-s.turn]=[...new Set(z.blocked[1-s.turn].concat(available(s).filter(c=>c.rank===action.rank).map(c=>c.id)))].sort((a,b)=>a-b);}z.log.push({player:s.turn,action:action.type,rank:action.rank});return settle(z);}
+function neighbors(s,id){const columns=s.columns;return s.cards.filter(c=>c.id!==id&&Math.abs(Math.floor(c.id/columns)-Math.floor(id/columns))<=1&&Math.abs(c.id%columns-id%columns)<=1).map(c=>c.id);}
+function step(s,id){if(s.winner!==null)throw Error('The match is finished.');const c=legal(s).find(c=>c.id===id);if(!c)throw Error('That card is not available.');const z={...s,hands:s.hands.map(h=>h.slice()),log:s.log.slice()};z.hands[s.turn].push(c);const score=best(z,s.turn);z.log.push({player:s.turn,card:c,expression:score.expression,total:score.total});
+ if(score.distance===0){z.winner=s.turn;z.reason='Exact target reached.';return z;}
+ if(z.variant==='freeze'){z.blocked=s.blocked.map(a=>a.slice());const openingExempt=s.turn===0&&s.hands[0].length<(s.openingRule==='no-first-freeze'?1:s.openingRule==='no-first-two-freezes'?2:0);if(!openingExempt)z.blocked[1-s.turn]=[...new Set(z.blocked[1-s.turn].concat(neighbors(z,id)))].sort((a,b)=>a-b);else z.log[z.log.length-1]={...z.log.at(-1),openingExempt:true};}
+ settle(z);if(z.winner===null)z.turn=1-s.turn;return z;}
+// Public information only. Iterative minimax with exact terminal tests and a time limit.
+function choose(s,budget=550){if(s.winner!==null)return null;const start=Date.now(),memo=new Map(),stats=new Map();let nodes=0;const depthMax=s.variant==='freeze'?4*(available(s).length+s.bans.reduce((a,b)=>a+b,0))+5:available(s).length;
+ const handKey=hand=>hand.map(c=>String(c.rank)).sort().join(',');
+ const cached=(z,p)=>{const k=handKey(z.hands[p]);if(!stats.has(k))stats.set(k,best(z,p));return stats.get(k);};
+ const score=(z,p)=>{if(z.winner==='draw')return 0;if(z.winner!==null)return z.winner===p?10000+available(z).length:-10000-available(z).length;const own=cached(z,p),enemy=cached(z,1-p);return (enemy.distance-own.distance)*5+(z.variant==='freeze'?(legal(z,p).length-legal(z,1-p).length)*0.2:0);};
+ // Suits do not affect arithmetic: equal ranks are equivalent search actions.
+ function options(z){const ranks=new Set();return actions(z).filter(a=>{if(z.variant==='freeze')return true;const rank=z.cards[a.id].rank;if(ranks.has(rank))return false;ranks.add(rank);return true;}).map(action=>{const next=act(z,action);return {c:{id:action.id},action,next,v:score(next,z.turn)};}).sort((a,b)=>b.v-a.v||(a.c.id??99)-(b.c.id??99));}
+ function search(z,d,alpha,beta){if((++nodes&31)===0&&Date.now()-start>budget)throw 'clock';if(z.winner!==null||d===0)return score(z,z.turn);const key=z.hands.map(handKey).join('/')+':'+z.turn+':'+d+(z.variant==='freeze'?':'+z.hands.map(h=>h.map(c=>c.id).sort((a,b)=>a-b).join(',')).join('/')+':'+JSON.stringify([z.blocked,z.bans]):'');const hit=memo.get(key);if(hit!==undefined)return hit;const originalAlpha=alpha;let value=-Infinity,cut=false;for(const {next} of options(z)){const v=next.winner!==null?score(next,z.turn):-search(next,d-1,-beta,-alpha);value=Math.max(value,v);alpha=Math.max(alpha,v);if(alpha>=beta){cut=true;break;}}if(!cut&&value>originalAlpha&&value<beta)memo.set(key,value);return value;}
+ let order=options(s),selected=order[0].action,completeDepth=0,finalScore=order[0].v;
+ for(let depth=1;depth<=depthMax;depth++){let choice=selected,top=-Infinity;try{for(const {action,next} of order){if(Date.now()-start>budget)throw 'clock';const v=next.winner!==null?score(next,s.turn):-search(next,depth-1,-Infinity,-top);if(v>top){top=v;choice=action;}}selected=choice;completeDepth=depth;finalScore=top;order.sort((a,b)=>(b.action===selected)-(a.action===selected)||b.v-a.v);if(Math.abs(top)>=10000)break;}catch(e){if(e!=='clock')throw e;break;}}
+ return {...selected,depth:completeDepth,nodes,score:finalScore,solved:completeDepth===depthMax||Math.abs(finalScore)>=10000};}
+// Inline worker needs no file fetch, so the same game also works offline.
+function workerSource(){return '('+installTargetDraft.toString()+')(self);self.onmessage='+function(event){try{self.postMessage({answer:self.TargetDraft.choose(event.data.state,event.data.budget)});}catch(error){self.postMessage({error:String(error)});}}.toString()+';';}
+const api={workerSource,EXAMPLE,DEFAULT,SUITS,parse,initial,deal,label,combinations,best,available,frozen,legal,withVariant,grid,actions,act,neighbors,step,choose};if(typeof module!=='undefined')module.exports=api;root.TargetDraft=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script><script>
+(function installTerritory(root){'use strict';
+const B=typeof module!=='undefined'&&module.exports?require('./engine.js'):root.TargetDraft;
+function initial(ranks,target=200,options={}){
+ const s=B.initial(ranks,target,1),columns=options.columns??Math.sqrt(ranks.length);
+ if(!Number.isInteger(columns)||columns<2||columns>10||columns*columns!==ranks.length)throw Error('Use a square board, 2–10 cells per side.');
+ if(s.cards.some(c=>c.rank==='A'))throw Error('Territory cards use numbers 2–10.');
+ if(options.scoring&&!['manual','auto'].includes(options.scoring))throw Error('Unknown scoring mode.');
+ if(options.opening&&!['balanced','alternate'].includes(options.opening))throw Error('Unknown opening order.');
+ return {...s,variant:'territory',rules:'territory-v1',columns,scoring:options.scoring||'manual',opening:options.opening||'balanced',pairs:[[],[]],ply:0,passes:0};
+}
+function grid(size=8,target=200,min=2,max=10,options={},rng=Math.random){
+ if(!Number.isInteger(size)||size<2||size>10)throw Error('Grid size must be 2–10.');
+ if(!Number.isInteger(min)||!Number.isInteger(max)||min<2||max>10||min>max)throw Error('Use a number range within 2–10.');
+ return {...initial(Array.from({length:size*size},()=>min+Math.floor(rng()*(max-min+1))),target,{...options,columns:size}),rankRange:{min,max}};
+}
+const available=B.available;
+function neighbors(s,id){const row=Math.floor(id/s.columns),col=id%s.columns;return s.cards.filter(c=>c.id!==id&&Math.abs(Math.floor(c.id/s.columns)-row)<=1&&Math.abs(c.id%s.columns-col)<=1).map(c=>c.id);}
+function frontier(s,p=s.turn){const ids=new Set(s.hands[p].flatMap(c=>neighbors(s,c.id)));return available(s).filter(c=>ids.has(c.id));}
+function legal(s,p=s.turn){const edge=frontier(s,p);return edge.length?edge:available(s);}
+function restarting(s,p=s.turn){return s.hands[p].length>0&&frontier(s,p).length===0&&available(s).length>0;}
+function scoreCards(cards,target,pair=[]){
+ if(!Array.isArray(pair)||(pair.length!==0&&pair.length!==2)||new Set(pair).size!==pair.length||pair.some(id=>!cards.some(c=>c.id===id)))throw Error('Select two distinct owned cards, or use addition only.');
+ const paired=pair.map(id=>cards.find(c=>c.id===id)),rest=cards.filter(c=>!pair.includes(c.id));
+ const total=rest.reduce((n,c)=>n+c.rank,0)+(paired.length?paired[0].rank*paired[1].rank:0);
+ const terms=paired.length?['('+paired[0].rank+' × '+paired[1].rank+')']:[];
+ return {total,distance:Math.abs(target-total),pair:pair.slice(),expression:terms.concat(rest.map(c=>String(c.rank))).join(' + ')||'0'};
+}
+function best(s,p){return scoreCards(s.hands[p],s.target,s.pairs[p]);}
+function pairFor(cards,target,preferred=[]){return B.best({hands:[cards],target,multiplications:1},0).pair||[];}
+function possiblePairs(cards){const pairs=[[]],seen=new Set();for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){const k=[cards[i].rank,cards[j].rank].sort((a,b)=>a-b).join(',');if(!seen.has(k)){seen.add(k);pairs.push([cards[i].id,cards[j].id]);}}return pairs;}
+function actions(s){if(s.winner!==null)return [];return legal(s).map(c=>({type:'pick',id:c.id})).concat({type:'pass'});}
+function finish(s,reason){const a=best(s,0).distance,b=best(s,1).distance;return {...s,winner:a===b?'draw':a<b?0:1,reason:reason+(a===b?' Equal distance: draw.':' Closest total wins.')};}
+function act(s,a){
+ if(s.winner!==null)throw Error('The match is finished.');
+ if(!a||!['pick','pass'].includes(a.type))throw Error('Unknown action.');
+ const p=s.turn,z={...s,hands:s.hands.map(h=>h.slice()),pairs:s.pairs.map(p=>p.slice()),log:s.log.slice(),ply:s.ply+1};
+ let c=null;if(a.type==='pick'){c=legal(s).find(c=>c.id===a.id);if(!c)throw Error('Choose a card on your territory edge.');z.hands[p].push(c);z.passes=0;}else z.passes=s.log.at(-1)?.action==='pass'&&s.log.at(-1).player!==p?s.passes+1:1;
+ z.pairs[p]=s.scoring==='auto'?pairFor(z.hands[p],s.target):(a.pair===undefined?s.pairs[p].slice():a.pair.slice());
+ const score=best(z,p);z.log.push({player:p,action:a.type,card:c,total:score.total,expression:score.expression,pair:z.pairs[p].slice(),restarted:c&&restarting(s,p)});
+ if(score.distance===0){z.winner=p;z.reason='Exact target reached.';return z;}
+ if(!available(z).length)return finish(z,'Board exhausted.');
+ if(z.passes>=2)return finish(z,'Both players passed consecutively.');
+ // One opening compensation only: P1, P2, P2, P1, P2, P1…
+ z.turn=s.opening==='balanced'&&z.ply===2?1:1-p;return z;
+}
+function rematch(s){return {...initial(s.cards,s.target,{columns:s.columns,scoring:s.scoring,opening:s.opening}),rankRange:s.rankRange?{...s.rankRange}:undefined};}
+// Time-bounded two-ply search. Arithmetic choices never hide public card values.
+// Each child evaluates the strongest legal pairing for that pick; same-valued
+// pairings are equivalent because multiplication does not change territory.
+function choose(s,budget=350){
+ if(s.winner!==null)return null;const deadline=Date.now()+budget,p=s.turn;let nodes=0;
+ function options(z){return actions(z).map(a=>{const cards=a.type==='pick'?z.hands[z.turn].concat(z.cards[a.id]):z.hands[z.turn];return {...a,pair:pairFor(cards,z.target)};});}
+ function value(z){if(z.winner!==null)return z.winner==='draw'?0:z.winner===p?1e6:-1e6;return (best(z,1-p).distance-best(z,p).distance)*20+(frontier(z,p).length-frontier(z,1-p).length)*.15;}
+ const candidates=options(s).map(a=>{const next=act(s,a);return {a,next,v:value(next)};}).sort((a,b)=>b.v-a.v||(a.a.type==='pass')-(b.a.type==='pass'));
+ let selected=candidates[0].a,top=-Infinity,complete=true;
+ for(const c of candidates){if(Date.now()>deadline){complete=false;break;}let v=c.v;
+  if(c.next.winner===null){const replies=options(c.next);let replyValue=c.next.turn===p?-Infinity:Infinity;for(const a of replies){if(Date.now()>deadline){complete=false;break;}const n=act(c.next,a);nodes++;replyValue=c.next.turn===p?Math.max(replyValue,value(n)):Math.min(replyValue,value(n));}if(!complete)break;v=replyValue;}
+  if(v>top){top=v;selected=c.a;}
+ }
+ return {...selected,nodes,depth:complete?2:1,solved:false};
+}
+function workerSource(){return B.workerSource()+'\n('+installTerritory.toString()+')(self);self.onmessage=function(e){try{self.postMessage({answer:self.TerritoryDraft.choose(e.data.state,e.data.budget)});}catch(error){self.postMessage({error:String(error)});}};';}
+const api={initial,grid,available,neighbors,frontier,legal,restarting,scoreCards,best,possiblePairs,actions,act,rematch,choose,workerSource};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;root.TerritoryDraft=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script><script>
+'use strict';
+const T=TerritoryDraft,$=q=>document.querySelector(q);
+let state=T.grid(),mode='local',selected=null,draftPair=[],busy=false,undoStack=[],worker=null,workerURL=null,epoch=0,notice='';
+const human=()=>mode==='ai-first'?1:0,isAI=()=>mode!=='local',canAct=()=>state.winner===null&&!busy&&(!isAI()||state.turn===human());
+const who=p=>isAI()?(p===human()?'You':'Computer'):'Player '+(p+1);
+function cancel(){epoch++;if(worker)worker.terminate();worker=null;if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;busy=false;}
+function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function draftCards(){return state.hands[state.turn].concat(selected===null?[]:[state.cards[selected]]);}
+function draftScore(){const cards=draftCards();return state.scoring==='auto'?TargetDraft.best({hands:[cards],target:state.target,multiplications:1},0):T.scoreCards(cards,state.target,draftPair);}
+function render(){
+ const active=canAct(),finished=state.winner!==null,legal=new Set(T.legal(state).map(c=>c.id));
+ $('#target').textContent=state.target;$('#turn').textContent=finished?(state.winner==='draw'?'Draw':who(state.winner)+(state.winner===human()&&isAI()?' win!':' wins!')):busy?'Computer is thinking…':who(state.turn)+" — P"+(state.turn+1);
+ $('#mode').textContent=T.available(state).length+' cards left · '+(state.scoring==='manual'?'Choose up to one × pair':'Automatic pair')+' · '+(state.opening==='balanced'?'P1 → P2 → P2, then alternate':'Alternating turns');
+ $('#board-label').textContent=finished?'Match finished':!state.hands[state.turn].length?'Choose any starting card':T.restarting(state)?'No available edge — choose a new starting card':'Expand from any edge of your territory (including diagonals)';
+ $('#pool').setAttribute('style','--cols:'+state.columns);$('#pool').replaceChildren();
+ const owners=new Map(state.hands.flatMap((h,p)=>h.map(c=>[c.id,p])));
+ for(const c of state.cards){const owner=owners.get(c.id),owned=owner!==undefined,b=node('button','cell'+(owned?' owned p'+(owner+1):legal.has(c.id)?' reachable':' unreachable')+(selected===c.id?' chosen':''));b.id='cell-'+c.id;b.textContent=owned?'P'+(owner+1):String(c.rank);if(owned)b.append(node('small','',String(c.rank)));b.disabled=owned||!legal.has(c.id)||!active;b.setAttribute('aria-label','Row '+(Math.floor(c.id/state.columns)+1)+', column '+(c.id%state.columns+1)+', number '+c.rank+(owned?', P'+(owner+1)+' territory':legal.has(c.id)?', selectable':', outside your edge'));b.setAttribute('aria-pressed',String(selected===c.id));b.onclick=()=>{selected=selected===c.id?null:c.id;draftPair=draftPair.filter(id=>state.hands[state.turn].some(x=>x.id===id)||id===selected);notice='';render();$('#cell-'+c.id)?.focus();};$('#pool').append(b);}
+ $('#players').replaceChildren();for(let p=0;p<2;p++){const b=T.best(state,p),el=node('section','player'+(!finished&&state.turn===p?' active':'')+(state.winner===p?' winner':''));const heading=node('h2');heading.append(node('span','p'+(p+1)+'-label','P'+(p+1)+' · '+who(p)),node('span','distance',b.distance+' away'));el.append(heading,node('div','score',String(b.total)),node('div','expression',b.expression+' = '+b.total));const hand=node('div','hand');for(const c of state.hands[p])hand.append(node('span','chip'+(state.pairs[p].includes(c.id)?' in-pair':''),String(c.rank)));el.append(hand);$('#players').append(el);}
+ const manual=state.scoring==='manual';$('#addition').hidden=!manual;$('#addition').disabled=!active;$('#draft-hand').replaceChildren();
+ $('#pair-note').textContent=manual?'Select two cards to multiply, or use addition only. Changes apply with Take or Pass.':'Easy mode chooses your closest total automatically.';
+ if(manual)for(const c of draftCards()){const b=node('button','chip'+(draftPair.includes(c.id)?' in-pair':'')+(c.id===selected?' pending-chip':''),String(c.rank)+(c.id===selected?' +':''));b.disabled=!active;b.setAttribute('aria-label','Multiply card '+(c.id+1)+', number '+c.rank);b.setAttribute('aria-pressed',String(draftPair.includes(c.id)));b.onclick=()=>{if(draftPair.includes(c.id))draftPair=draftPair.filter(id=>id!==c.id);else draftPair=draftPair.length>=2?[c.id]:draftPair.concat(c.id);notice='';render();};$('#draft-hand').append(b);}
+ const validPair=!manual||draftPair.length!==1;$('#pick').disabled=!active||selected===null||!validPair;$('#pass').disabled=!active||!validPair||draftPair.includes(selected);$('#undo').disabled=!undoStack.length;
+ if(finished)$('#preview').textContent=state.reason;else if(!active)$('#preview').textContent='Waiting for '+who(state.turn)+'.';else if(!validPair)$('#preview').textContent='Choose a second card to complete the multiplication.';else{const b=draftScore();$('#preview').textContent=(selected!==null?'Take '+state.cards[selected].rank+': ':'Current choice: ')+b.expression+' = '+b.total+' · '+b.distance+' away';}
+ $('#status').textContent=notice||(finished?state.reason:state.passes?'Last action: Pass. Another player passing now ends the match.':'');
+ $('#history').replaceChildren();for(const item of state.log){$('#history').append(node('li','', 'P'+(item.player+1)+(item.action==='pass'?' passes':' takes '+item.card.rank)+(item.restarted?' (new area)':'')+' → '+item.expression+' = '+item.total));}$('#history').scrollTop=$('#history').scrollHeight;
+}
+function resetDraft(){selected=null;draftPair=state.pairs[state.turn].slice();}
+function reset(next,nextMode=mode){cancel();state=next;mode=nextMode;undoStack=[];notice='';resetDraft();render();schedule();}
+function perform(action){if(!canAct())return;try{const next=T.act(state,action);undoStack.push(state);state=next;notice='';resetDraft();render();schedule();}catch(err){notice=err.message;render();}}
+function schedule(){
+ if(!isAI()||state.winner!==null||state.turn===human())return;
+ busy=true;render();const ticket=epoch;let delivered=false;
+ const finish=answer=>{if(ticket!==epoch||delivered)return;delivered=true;if(worker)worker.terminate();worker=null;if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;busy=false;try{state=T.act(state,answer||T.choose(state,80));}catch(error){notice='Computer could not move: '+error.message;render();return;}resetDraft();render();schedule();};
+ const fallback=()=>setTimeout(()=>{if(ticket===epoch&&!delivered)finish(T.choose(state,250));},0);
+ if(typeof Worker==='undefined'){fallback();return;}
+ try{workerURL=URL.createObjectURL(new Blob([T.workerSource()],{type:'text/javascript'}));worker=new Worker(workerURL);worker.onmessage=e=>{if(ticket!==epoch)return;if(e.data.error){worker?.terminate();worker=null;fallback();}else finish(e.data.answer);};worker.onerror=()=>{if(ticket!==epoch)return;worker?.terminate();worker=null;fallback();};worker.postMessage({state,budget:350});}catch(error){fallback();}
+}
+$('#pick').onclick=()=>perform({type:'pick',id:selected,pair:draftPair});
+$('#pass').onclick=()=>{if(!$('#pass').disabled)perform({type:'pass',pair:draftPair});};
+$('#addition').onclick=()=>{draftPair=[];render();};
+$('#undo').onclick=()=>{if(!undoStack.length)return;cancel();state=undoStack.pop();resetDraft();notice='Restored the position before your last turn.';render();};
+$('#rematch').onclick=()=>reset(T.rematch(state));
+$('#setup-toggle').onclick=()=>{$('#settings').hidden=!$('#settings').hidden;};
+$('#start').onclick=()=>{try{const next=T.grid(Number($('#size-input').value),Number($('#target-input').value),Number($('#min-input').value),Number($('#max-input').value),{scoring:$('#scoring-input').value,opening:$('#opening-input').value});reset(next,$('#mode-input').value);$('#settings').hidden=true;$('#setup-error').textContent='';}catch(error){$('#setup-error').textContent=error.message;}};
+reset(state);
+
+</script></body></html>
