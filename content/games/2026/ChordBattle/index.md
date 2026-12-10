@@ -24,7 +24,7 @@ ratios, like 2:1 and 3:2. Here the players share one string and take turns divid
   belong to no one.
 - The harmonies in play and their points are always shown beside the scores. Tap one to hear it.
 - The game opens on the setup screen: pick the players, a play style, the game length (Quick or Long),
-  your harmonies and a sound. String length and stones are under **Advanced options**. A saved match can be
+  a sound (scale & instrument, what plays after each harmony, sound on/off) and your harmonies. String length and stones are under **Advanced options**. A saved match can be
   picked up with **Continue**.
 
 ## Two play styles
@@ -50,7 +50,10 @@ single harmonies (at least one stays on). **Equal** (+1) is always on.
 | Tension | 9:8 whole tone +10 |
 
 Rarer harmonies score more: a piece can split p:q only if its length divides by p + q. Your harmonies and
-your sound palette make the song that plays at the end of each game; **♪ Play this game's song** replays it.
+your sound palette make the song that plays at the end of each game. **♪ Play this game's song** (and, at
+the end of a match, **♪ Play the whole match's song**) turns it into a sing-along: each harmony pops up in its
+player's colour, its bridge lights up on the string with notes floating out, and every player's counter
+bounces when one of theirs plays. **Done** goes back to the results.
 
 ## Play style 1: Chord Collector
 
@@ -96,7 +99,7 @@ in Chord Breaker, only the chords still ringing at the end. Press **Skip** to go
   friendly** on also turns on the full preview. It's on by default; switch it off to read the lore in
   its grown-up form.
 - Tap a letter of the **CHORD BATTLE** title to hear its note.
-- Sound: pick a palette in step 5 of the setup (**▶ Hear your harmonies** plays your mix). During play, the sound switch and palette sit under the
+- Sound: pick a scale & instrument in step 4 of the setup; **▶ Hear them** in step 5 plays your harmonies. During play, the sound switch and palette sit under the
   harmonies card. **♪ On / Off** mutes every sound in the game, including the harmony samples.
   If you open the game in the popup window, the popup and this page stay in step (sound setting and
   the game itself).
