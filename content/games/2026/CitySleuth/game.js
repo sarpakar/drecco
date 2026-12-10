@@ -214,14 +214,30 @@
   let jumpReturnView = null;
   let flashTimer = null;
   let flashTick = null;
+  let flashOnDone = null;
+  let pendingClueFlush = null;
   let clockInterval = null;
 
-  function clearActiveTimers() {
+  function flushPendingClue() {
+    if (typeof pendingClueFlush === "function") {
+      const fn = pendingClueFlush;
+      pendingClueFlush = null;
+      fn();
+    }
+  }
+
+  function clearActiveTimers(dropPendingClue = true) {
     clearTimeout(jumpTimer);
     clearInterval(jumpTick);
     clearTimeout(flashTimer);
     clearInterval(flashTick);
     clearInterval(clockInterval);
+    flashOnDone = null;
+    if (dropPendingClue) {
+      pendingClueFlush = null;
+    } else {
+      flushPendingClue();
+    }
     state.jumpActive = false;
     state.jumpLabel = "";
     jumpReturnView = null;
@@ -1149,10 +1165,10 @@
     maybePromptCurrentPlayerName();
   }
 
-  function addClue(hint, valueText) {
+  function addClue(hint, valueText, turnOverride = null, pickerOverride = null) {
     state.clues.unshift({
-      turn: state.turn,
-      picker: state.currentPlayer,
+      turn: turnOverride !== null ? turnOverride : state.turn,
+      picker: pickerOverride !== null ? pickerOverride : state.currentPlayer,
       icon: hint.icon,
       title: hint.title,
       value: valueText,
@@ -1271,10 +1287,27 @@
     }
   }
 
+  function finishActiveFlash() {
+    clearTimeout(flashTimer);
+    clearInterval(flashTick);
+    dom.flashOverlay.classList.add("hidden");
+    const cb = flashOnDone;
+    flashOnDone = null;
+    if (typeof cb === "function") {
+      cb();
+    }
+    if (pendingNamePrompt && !state.jumpActive && dom.flashOverlay.classList.contains("hidden")) {
+      maybePromptCurrentPlayerName();
+    }
+  }
+
   function triggerVisualFlash(titleText, innerHtml, onDone = null) {
     clearTimeout(flashTimer);
     clearInterval(flashTick);
+    // If a previous text-answer clue popup was waiting to move to the bottom feed, commit it now!
+    flushPendingClue();
 
+    flashOnDone = onDone;
     dom.flashTitle.textContent = titleText;
     dom.flashStage.innerHTML = innerHtml;
     let secs = 5;
@@ -1293,14 +1326,29 @@
     }, 1000);
 
     flashTimer = setTimeout(() => {
-      clearInterval(flashTick);
-      dom.flashOverlay.classList.add("hidden");
-      if (typeof onDone === "function") {
-        onDone();
-      } else if (pendingNamePrompt) {
-        maybePromptCurrentPlayerName();
-      }
+      finishActiveFlash();
     }, 5000);
+  }
+
+  function buildTextClueFlashHtml(hint, valueText) {
+    const parts = String(valueText || "").split(" · ").map((s) => s.trim()).filter(Boolean);
+    let bodyHtml = "";
+    if (parts.length > 1) {
+      const rows = parts.map((part) => {
+        const colonIdx = part.indexOf(":");
+        if (colonIdx > 0 && colonIdx < 28) {
+          const lbl = part.slice(0, colonIdx + 1);
+          const val = part.slice(colonIdx + 1).trim();
+          return `<div class="text-clue-row"><strong>${escapeHtml(lbl)}</strong> ${escapeHtml(val)}</div>`;
+        }
+        return `<div class="text-clue-row">${escapeHtml(part)}</div>`;
+      }).join("");
+      bodyHtml = `<div class="text-clue-list">${rows}</div>`;
+    } else {
+      const quoteCls = hint.id === "anthem" ? " is-quote" : "";
+      bodyHtml = `<div class="text-clue-body${quoteCls}">${escapeHtml(valueText)}</div>`;
+    }
+    return `<div class="text-clue-flash" title="Click to dismiss and send to Disclosed Clues"><div class="text-clue-icon">${escapeHtml(hint.icon || "💡")}</div>${bodyHtml}<div class="text-clue-sub">Moves to Disclosed Clues below in 5s · click to close early</div></div>`;
   }
 
   function buildStreetSignHtml(target, meta) {
@@ -1425,6 +1473,23 @@
         <div class="wildlife-caption">Local "Main Street" Sign · ${escapeHtml(scriptHint)}</div>
       </div>
     `;
+  }
+
+  function formatClimateWithF(text) {
+    if (!text) return text;
+    return String(text).replace(
+      /([−-]?\d+(?:\.\d+)?)\s*(?:([–-])\s*([−-]?\d+(?:\.\d+)?))?\s*°C/g,
+      (match, c1Str, dash, c2Str) => {
+        const c1 = parseFloat(c1Str.replace("−", "-"));
+        const f1 = Math.round((c1 * 9) / 5 + 32);
+        if (c2Str !== undefined) {
+          const c2 = parseFloat(c2Str.replace("−", "-"));
+          const f2 = Math.round((c2 * 9) / 5 + 32);
+          return `${c1Str}${dash}${c2Str}°C / ${f1}${dash}${f2}°F`;
+        }
+        return `${c1Str}°C / ${f1}°F`;
+      }
+    );
   }
 
   function hasRealData(val) {
@@ -1558,7 +1623,7 @@
   }
 
   function finishRoundAsDraw() {
-    clearActiveTimers();
+    clearActiveTimers(false);
     state.phase = "GAME_OVER";
     state.winner = "DRAW";
 
@@ -1614,8 +1679,12 @@
 
     const t = state.target;
     const m = state.targetMeta;
+    flushPendingClue();
+    const clueTurn = state.turn;
+    const cluePicker = state.currentPlayer;
     state.usedHints[hintId] = count + 1;
     let valueText = "";
+    let showedFlash = false;
 
     switch (hintId) {
       case "zoom_out": {
@@ -1676,6 +1745,7 @@
         break;
       }
       case "flag_flash": {
+        showedFlash = true;
         triggerVisualFlash(
           "🚩 National Flag (5s Flash)",
           `<img class="flag-photo" src="${escapeHtml(m.flag)}" alt="National flag">`
@@ -1684,6 +1754,7 @@
         break;
       }
       case "bill_flash": {
+        showedFlash = true;
         const bill = m.bill || { code: "USD", symbol: "$", img: null };
         const html = bill.img
           ? `<img class="bill-photo" src="${escapeHtml(bill.img)}" alt="Currency banknote">`
@@ -1696,6 +1767,7 @@
         valueText = `"${m.anthem}"`;
         break;
       case "animal_bird": {
+        showedFlash = true;
         const cleanAnimal = translateAndRedactPlace(m.animal, t);
         const cleanBird = translateAndRedactPlace(m.bird || "Golden Eagle", t);
         const sameSpecies =
@@ -1727,6 +1799,7 @@
         const dishImg = t.dishImg || m.dishImg;
         const mvPart = m.meatVeg ? ` · ${m.meatVeg}` : "";
         if (dishImg) {
+          showedFlash = true;
           const html = `<div class="wildlife-flash"><img class="bill-photo wildlife-photo" src="${escapeHtml(dishImg)}" alt="Signature local dish"><div class="wildlife-caption">${escapeHtml(cleanDish)}${m.meatVeg ? `<div style="font-size:13px;font-weight:600;color:#94a3b8;margin-top:4px;">${escapeHtml(m.meatVeg)}</div>` : ""}</div></div>`;
           triggerVisualFlash("🍜 Local Dish, Meat & Veg (5s Flash)", html);
           valueText = `Dish: ${cleanDish}${mvPart} (flashed photo for 5s).`;
@@ -1771,9 +1844,13 @@
         break;
       }
       case "languages": {
+        showedFlash = true;
         const langText = t.languages || m.languages;
         const signHtml = buildStreetSignHtml(t, m);
-        triggerVisualFlash("🪧 Local Street Sign — Main Street (5s Flash)", signHtml);
+        triggerVisualFlash(
+          "🗣️ Top Languages & Street Sign (5s Flash)",
+          `<div class="wildlife-flash">${signHtml}<div class="wildlife-caption">${escapeHtml(langText)}</div></div>`
+        );
         valueText = `${langText} (flashed local street sign for 5s).`;
         break;
       }
@@ -1794,11 +1871,13 @@
         if (cleanMayor) parts.push(`City: ${cleanMayor}`);
 
         if (m.leaderImg && t.mayorImg) {
+          showedFlash = true;
           const cardN = `<div class="dual-flash-card"><div class="dual-flash-badge">👑 National Leader</div><img class="dual-flash-photo" src="${escapeHtml(m.leaderImg)}" alt="National leader"><div class="dual-flash-caption">${escapeHtml(cleanLeader || "")}</div></div>`;
           const cardC = `<div class="dual-flash-card"><div class="dual-flash-badge">🎩 City Leader</div><img class="dual-flash-photo" src="${escapeHtml(t.mayorImg)}" alt="City leader"><div class="dual-flash-caption">${escapeHtml(cleanMayor || "")}</div></div>`;
           triggerVisualFlash("👑 National & City Leaders (5s Flash)", `<div class="dual-flash-grid">${cardN}${cardC}</div>`);
           valueText = `${parts.join(" · ")} (flashed photos for 5s).`;
         } else if (m.leaderImg || t.mayorImg) {
+          showedFlash = true;
           const img = m.leaderImg || t.mayorImg;
           const cap = m.leaderImg ? cleanLeader : cleanMayor;
           const sub = m.leaderImg && cleanMayor ? ` · City: ${cleanMayor}` : "";
@@ -1835,7 +1914,7 @@
         break;
       }
       case "climate":
-        valueText = t.climate || m.climate;
+        valueText = formatClimateWithF(t.climate || m.climate);
         break;
       case "founded": {
         const parts = [];
@@ -1846,7 +1925,31 @@
       }
     }
 
-    addClue(hint, valueText);
+    // Hints with text answers pop up over the map for 5s before moving down into the Disclosed Clues box
+    const immediateLogOnly =
+      hintId === "zoom_out" ||
+      hintId === "largest_park" ||
+      hintId === "monument" ||
+      hintId === "city_landmark" ||
+      hintId === "flag_flash" ||
+      hintId === "bill_flash";
+
+    if (immediateLogOnly) {
+      addClue(hint, valueText, clueTurn, cluePicker);
+    } else {
+      const commitClue = () => {
+        addClue(hint, valueText, clueTurn, cluePicker);
+        renderClues();
+        publishState();
+      };
+      if (!showedFlash) {
+        triggerVisualFlash(`${hint.icon} ${hint.title}`, buildTextClueFlashHtml(hint, valueText), flushPendingClue);
+      } else {
+        flashOnDone = flushPendingClue;
+      }
+      pendingClueFlush = commitClue;
+    }
+
     if (state.guessOrder === "before") {
       advanceTurn();
     } else if (isPlayerOutOfGuesses(state.currentPlayer)) {
@@ -1871,7 +1974,7 @@
     dom.searchInput.value = "";
 
     if (cityObj.id === state.target.id) {
-      clearActiveTimers();
+      clearActiveTimers(false);
       state.phase = "GAME_OVER";
       state.winner = player;
       state.scores[player] += 1;
@@ -2424,6 +2527,13 @@
     dom.winOverlay.classList.add("hidden");
   });
 
+  // Allow clicking a 5-second text clue popup to dismiss it early and move it straight to Disclosed Clues
+  dom.flashStage.addEventListener("click", () => {
+    if (dom.flashStage.querySelector(".text-clue-flash")) {
+      finishActiveFlash();
+    }
+  });
+
   dom.searchInput.addEventListener("input", (e) => {
     state.search = e.target.value;
     renderAnswers();
@@ -2778,6 +2888,7 @@
     popupHeartbeatInterval = setInterval(writePopupLock, 1500);
 
     const handBackToIframe = () => {
+      flushPendingClue();
       clearInterval(popupHeartbeatInterval);
       const snap = serializeState();
       if (snap) {
