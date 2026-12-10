@@ -10,7 +10,7 @@ iframe_container_height=763
 
 # Chord Battle
 
-A game of bridges, ratios and ringing strings for **2 to 4 players** on one screen.
+A game of bridges, ratios and ringing strings for **1 to 4 players** on one screen (1 player plays the robot).
 
 **The lore.** Chord Battle is inspired by the **monochord**, the *kanōn* of Pythagoras: one string and a
 movable bridge. On it, Pythagoras found that the sweetest harmonies come from simple whole-number
@@ -18,16 +18,24 @@ ratios, like 2:1 and 3:2. Here the players share one string and take turns divid
 
 ## A turn
 
-- New to the game? Press **▶ Watch how to play** (beside How to play on the setup screen, and in the Rules
-  window) for a short animated walkthrough on a tiny string, with sound. It shows the play style you picked.
 - Click a mark on the string to preview your **bridge**, then click it again (or press **Place bridge**).
 - Each bridge cuts one piece of string into two whole-number pieces. Bridges can't be moved or taken back.
 - **Sacred stones** (grey diamonds) are set before each game. They split the string like bridges but
   belong to no one.
 - The harmonies in play and their points are always shown beside the scores. Tap one to hear it.
-- The game opens on the setup screen: pick the players, a play style, the game length (Quick or Long),
-  a sound (scale & instrument, what plays after each harmony, sound on/off) and your harmonies. String length and stones are under **Advanced options**. A saved match can be
-  picked up with **Continue**.
+
+## Getting started
+
+1. **Title screen.** Press **Let's play**.
+2. **Menu.** Choose **▶ Watch how to play** (a one-minute animated walkthrough on a tiny string, with sound,
+   showing both play styles) or **⚙ Set up your game**. A saved match can be picked up with **Continue**.
+3. **Set up in three steps** (Back / Next, or tap a step at the top):
+   - **Players:** 1 to 4. With 1 you play **Robo the robot**: **Easy** grabs the harmonies it can see and
+     sometimes misses one; **Hard** looks a few bridges ahead. Then everyone's name and colour (no two the same).
+   - **Play style and game length** (Quick or Long). String length and stones are under **Advanced options**.
+   - **Sound and harmonies**, with the points for every harmony beside them. Then **Begin the match**.
+
+The walkthrough is also in the **Rules** window during a game.
 
 ## Two play styles
 
