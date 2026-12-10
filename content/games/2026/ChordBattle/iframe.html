@@ -892,7 +892,7 @@ function songFreqs(n,l,r){let a=110*n/l,b=110*n/r;while(Math.max(a,b)>1100){a/=2
 function playSong(songs){const snd=audio(true);let t=.25;const beat=.62,line=[];
   let idx=0;songs.forEach((sg,k)=>{sg.notes.forEach((nt,i)=>{const [l,r,,pos]=nt;const [lo,hi,bass]=songPair(pos==null?sg.n/2:pos,sg.n,l,r,idx);if(snd&&idx%4===0)note(bass,t,.13);idx++;line.push({t,song:k,i,nt});
     if(snd){note(lo,t,.2);note(hi,t+beat*.35,.18)}if(i%4===3){if(snd){note(lo,t+beat,.12);note(hi,t+beat,.12)}t+=beat*.7}t+=beat});t+=beat*.8});
-  if(snd){const c=chordTones(0);note(c[0]/2,t,.14);note(c[0],t,.2);note(c[1],t+.05,.16);note(c[2],t+.1,.16);note(c[3],t+.15,.14)}return {line,end:t,total:t+1.6}}
+  return {line,end:t,total:t+1.6}}
 function hearRatios(list){if(!audio(true))return;const f=homeHz();let t=.05;
   CHR.filter(h=>list.includes(`${h.p}:${h.q}`)).sort((a,b)=>a.pts-b.pts).forEach(h=>{note(f,t,.2);note(f*h.p/h.q,t+.14,.18);t+=.55});note(f,t+.1,.16);note(f*2,t+.1,.14)}
 function endGame(){
