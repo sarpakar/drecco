@@ -344,6 +344,40 @@ body.m-brk .modebox{--ac:var(--rose)}
 .fchip small{font-size:11px;color:var(--mute)}
 .ftot{font-family:var(--head);font-weight:900;font-size:44px;min-width:64px;text-align:right;line-height:1}
 .fskip{min-height:36px;padding:0 12px;font-size:13px;flex:none}
+.howhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.howhead h2{flex:1;margin:0}
+.watchbtn{min-height:40px;padding:6px 16px;font-size:15px}
+.tour{text-align:center}
+.tour .tstep{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tour h2{margin:4px 0 6px;font-size:28px}
+.tour .tsay{font-size:17px;line-height:1.45;min-height:50px;margin:0 auto;max-width:520px}
+.tour .tsay b{color:var(--tc,var(--oct))}
+.mini{position:relative;height:150px;margin:18px 14px 6px}
+.mini .mpost{position:absolute;top:44px;width:8px;height:58px;border-radius:5px;background:var(--oct);box-shadow:0 0 12px var(--oct)}
+.mini .mpiece{position:absolute;top:52px;height:42px;border-radius:12px;background:rgba(170,178,214,.1);border:2px solid rgba(170,178,214,.3);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:26px;color:var(--star);transition:background .3s,border-color .3s,box-shadow .3s}
+.mini .mpiece.lit{background:color-mix(in srgb,var(--lc) 30%,transparent);border-color:var(--lc);box-shadow:0 0 22px 2px color-mix(in srgb,var(--lc) 55%,transparent);color:#fff}
+.mini .mpiece.dead{border-style:dashed;opacity:.55}
+.mini .mbr{position:absolute;top:30px;width:8px;height:84px;margin-left:-4px;border-radius:5px;background:var(--bc);box-shadow:0 0 14px var(--bc)}
+.mini .mbr::before{content:"";position:absolute;left:50%;top:-10px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 3px var(--night),0 0 14px var(--bc)}
+.mini .mtag{position:absolute;top:-6px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;font-family:var(--head);font-weight:900;font-size:15px;white-space:nowrap;color:var(--night);background:var(--tc)}
+.mini .mtag.x{background:var(--rose)}
+.mini .mpts{position:absolute;top:106px;transform:translateX(-50%);font-family:var(--head);font-weight:900;font-size:26px;white-space:nowrap;color:var(--tc);text-shadow:0 0 14px var(--tc)}
+.mini .mhand{position:absolute;top:104px;font-size:30px;margin-left:-14px;pointer-events:none}
+.tturns{display:flex;justify-content:center;gap:14px;align-items:center;flex-wrap:wrap;margin:22px 0 8px}
+.tturns .tgrp{display:flex;gap:5px;padding:6px 8px;border-radius:14px;background:rgba(170,178,214,.06)}
+.tturns i{width:34px;height:34px;border-radius:50%;background:var(--bc);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--head);font-weight:900;color:var(--night);opacity:.25;transition:opacity .25s,transform .25s}
+.tturns i.on{opacity:1;transform:scale(1.18);box-shadow:0 0 14px var(--bc)}
+.tdots{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}
+.tdots span{width:9px;height:9px;border-radius:50%;background:rgba(170,178,214,.3)}.tdots span.on{background:var(--oct);transform:scale(1.3)}
+.tour .row{justify-content:center}
+@media(prefers-reduced-motion:no-preference){
+ .mini .mbr.drop{animation:mdrop .5s cubic-bezier(.3,1.6,.5,1)}
+ @keyframes mdrop{from{transform:translateY(-60px);opacity:0}}
+ .mini .mtag,.mini .mpts{animation:mpop .5s cubic-bezier(.3,1.8,.5,1) both}
+ @keyframes mpop{from{opacity:0;transform:translate(-50%,12px) scale(.4)}}
+ .mini .mhand{animation:mhand 1s ease-in-out infinite}
+ @keyframes mhand{50%{transform:translateY(-10px)}}
+ .mini .mpiece.dead{animation:mshake .45s}
+ @keyframes mshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
 .songstage{position:relative;z-index:7;width:min(1180px,calc(100% - 40px));margin:0 auto 10px;padding:10px 16px 12px;border-radius:22px;background:rgba(11,16,38,.95);border:2px solid var(--oct);box-shadow:0 0 34px 6px color-mix(in srgb,var(--oct) 30%,transparent)}
 .sshead{display:flex;align-items:center;gap:12px}
 .sstitle{flex:1;font-family:var(--head);font-weight:900;font-size:22px;color:var(--oct)}
@@ -544,7 +578,7 @@ body.playing .mist{display:none}
       </details>
     </section>
     <section class="card">
-      <h2>How to play</h2>
+      <div class="howhead"><h2>How to play</h2><button class="primary watchbtn" type="button" data-tour="1">▶ Watch how to play</button></div>
       <div class="rainbow r2" aria-hidden="true"></div>
       <div class="rules" id="rulesBox"></div>
     </section>
@@ -1384,6 +1418,54 @@ document.querySelectorAll('[data-assist]').forEach(b=>b.onclick=()=>{assist=+b.d
 $('soundBtn').onclick=()=>{setSound(!soundOn);persist()};
 $('newBtn').onclick=()=>openModal(`<h2 id="ovTitle">Start a new match?</h2><p class="sub" style="margin-top:10px">This match will be lost.</p><div class="row" style="margin-top:16px"><button class="primary" id="yesNew">New match</button><button class="ghostbtn" id="noNew">Keep playing</button></div>`,()=>{
   $('yesNew').onclick=()=>{stopFinale();closeModal();try{localStorage.removeItem(KEY_STATE)}catch(e){}S=null;show('setup');renderSetup()};$('noNew').onclick=closeModal});
+/* ===== kid-friendly animated walkthrough: a tiny string of 12 shows each idea, one step at a time ===== */
+let tourT=[];
+function stopTour(){tourT.forEach(clearTimeout);tourT=[]}
+function miniHTML(n,bridges,o){o=o||{};const X=u=>`${(u/n)*100}%`,cuts=[0,...bridges.map(b=>b.pos),n].sort((a,b)=>a-b);let h='';
+  h+=`<div class="mpost" style="left:-12px"></div><div class="mpost" style="left:calc(100% + 4px)"></div>`;
+  for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],lc=o.lit&&o.lit[a+'-'+b],dead=o.dead&&o.dead.includes(a+'-'+b);
+    h+=`<div class="mpiece${lc?' lit':''}${dead?' dead':''}" style="left:calc(${a/n*100}% + 3px);width:calc(${(b-a)/n*100}% - 6px);--lc:${lc||'transparent'}">${b-a}</div>`}
+  bridges.forEach(b=>{h+=`<div class="mbr${b.drop?' drop':''}" style="left:${X(b.pos)};--bc:${b.c}"></div>`});
+  (o.tags||[]).forEach(t=>{h+=`<div class="mtag${t.x?' x':''}" style="left:${X(t.pos)};--tc:${t.c}">${t.txt}</div>`});
+  (o.pts||[]).forEach(t=>{h+=`<div class="mpts" style="left:${X(t.pos)};--tc:${t.c}">${t.txt}</div>`});
+  if(o.hand!=null)h+=`<div class="mhand" style="left:${X(o.hand)}" aria-hidden="true">👆</div>`;
+  return `<div class="mini" aria-hidden="true">${h}</div>`}
+function tourSteps(){
+  const live=S&&$('setup').classList.contains('hidden'),brk=(live?S.rule:setup.rule)==='chords';
+  const nm=[0,1].map(i=>esc(((live?S.names:setup.names)[i])||NAMES[i])),cl=[0,1].map(i=>(live?S.colors:setup.colors)[i]);
+  const gold='var(--oct)',f=x=>homeHz()*x;
+  const oct=()=>{if(audio(true)){note(f(1),0,.22);note(f(2),.3,.2);note(f(1),.75,.16);note(f(2),.75,.16)}};
+  const thud=()=>{if(audio(true)){note(f(.5),0,.18);note(f(.5)*16/15,0,.16)}};
+  return {cl,nm,steps:[
+    {t:'Meet the magic string',say:`This is a <b>magic string</b>, like the one Pythagoras played. This one is <b>12</b> long.`,
+     frames:[{b:[],o:{}},{b:[],o:{hand:6}}]},
+    {t:'Place a bridge',say:`On your turn you place a <b>bridge</b>. It cuts one piece of string into <b>two</b>.`,
+     frames:[{b:[],o:{hand:8}},{b:[{pos:8,c:cl[0],drop:1}],o:{},snd:()=>{if(audio(true))note(f(1.5),0,.18)}}]},
+    {t:'Make a harmony!',say:`<b>8</b> is exactly twice <b>4</b>. That is a <b>harmony</b> (2 : 1, an Octave). Harmonies sing, and you score!`,
+     frames:[{b:[{pos:8,c:cl[0]}],o:{}},{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1 Octave'}],pts:[{pos:8,c:gold,txt:'+2'}]},snd:oct}]},
+    {t:'Not every cut sings',say:`<b>7</b> and <b>5</b> don’t make a harmony, so that bridge scores nothing. Look for <b>nice number pairs</b> like 2 : 1, 3 : 2 or 4 : 3.`,
+     frames:[{b:[],o:{hand:7}},{b:[{pos:7,c:cl[1],drop:1}],o:{dead:['0-7','7-12'],tags:[{pos:7,c:'var(--rose)',txt:'no harmony',x:1}]},snd:thud}]},
+    {t:'Take turns like a snake',say:`<b style="color:${cl[0]}">${nm[0]}</b> starts with one bridge. After that, everyone places <b>two in a row</b>.`,turns:true},
+    brk?{t:'Chord Breaker: watch out!',say:`In <b style="color:var(--rose)">Chord Breaker</b> nothing counts until the end. <b style="color:${cl[1]}">${nm[1]}</b> cuts the <b>4</b> into <b>1</b> and <b>3</b>. Now ${nm[0]}’s bridge touches 8 and 1, so that chord <b>breaks</b>, and ${nm[1]}’s new bridge sings 3 : 1!`,
+     frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1'}]}},
+             {b:[{pos:8,c:cl[0]},{pos:9,c:cl[1],drop:1}],o:{dead:['0-8'],lit:{'8-9':'var(--tw)','9-12':'var(--tw)'},tags:[{pos:7,c:'var(--rose)',txt:'✕ broken',x:1},{pos:10.5,c:'var(--tw)',txt:'3:1'}]},snd:()=>{thud();tourT.push(setTimeout(()=>{if(audio(true)){note(f(1),0,.2);note(f(3),.25,.18)}},600))}}]}
+       :{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
+     frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},pts:[{pos:8,c:cl[0],txt:'+2'}]}},
+             {b:[{pos:8,c:cl[0]},{pos:4,c:cl[1],drop:1}],o:{lit:{'0-4':'var(--uni)','4-8':'var(--uni)'},tags:[{pos:4,c:'var(--uni)',txt:'= Equal halves'}],pts:[{pos:4,c:'var(--uni)',txt:'+1'},{pos:10,c:cl[0],txt:'+2 stays!'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1),.05,.16)}}}]},
+    {t:'Most points wins!',say:`Rarer harmonies score more. When the last bridge is placed, everyone’s harmonies play as a <b>song</b>. Ready?`,
+     frames:[{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{}},{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{lit:{'0-4':'var(--fif)','4-8':'var(--fou)','8-10':'var(--M6)','10-12':'var(--uni)'},pts:[{pos:6,c:'var(--star)',txt:'♪ ♫ ♪'}]},snd:()=>{if(audio(true))[1,1.25,1.5,2].forEach((x,i)=>note(f(x),i*.18,.16))}}]}]}}
+function showTour(k){stopTour();const {steps,cl,nm}=tourSteps();k=Math.max(0,Math.min(steps.length-1,k||0));const st=steps[k],last=k===steps.length-1;
+  const stage=st.turns?`<div class="tturns">${[[0],[1,1],[0,0],[1,1],[0]].map(g=>`<span class="tgrp">${g.map(w=>`<i style="--bc:${cl[w]}">${(nm[w].trim()[0]||'?').toUpperCase()}</i>`).join('')}</span>`).join('')}</div>`
+    :`<div id="tourMini">${miniHTML(12,st.frames[0].b,st.frames[0].o)}</div>`;
+  openModal(`<div class="tour"><div class="tstep">Step ${k+1} of ${steps.length}</div><h2 id="ovTitle">${st.t}</h2><p class="tsay">${st.say}</p>${stage}
+    <div class="tdots">${steps.map((_,i)=>`<span class="${i===k?'on':''}"></span>`).join('')}</div>
+    <div class="row" style="margin-top:12px;gap:10px">${k?'<button class="ghostbtn" id="tBack">◀ Back</button>':''}<button class="ghostbtn" id="tAgain">↻ Again</button><button class="primary" id="tNext">${last?'Let’s play!':'Next ▶'}</button></div></div>`,()=>{
+    $('tNext').onclick=()=>{if(last){stopTour();closeModal()}else showTour(k+1)};$('tNext').focus();
+    if($('tBack'))$('tBack').onclick=()=>showTour(k-1);$('tAgain').onclick=()=>showTour(k);
+    if(st.turns){const is=[...document.querySelectorAll('.tturns i')];is.forEach((x,i)=>tourT.push(setTimeout(()=>{is.forEach(y=>y.classList.remove('on'));x.classList.add('on');if(audio(true))note(homeHz()*(i%2?1.5:1),0,.12)},400+i*550)));return}
+    st.frames.forEach((fr,i)=>{if(!i)return;tourT.push(setTimeout(()=>{const m=$('tourMini');if(!m)return;m.innerHTML=miniHTML(12,fr.b,fr.o);if(fr.snd)fr.snd()},300+i*900))});
+  })}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-tour]')){ev.preventDefault();showTour(0)}});
 /* the play style, always on screen during a game (tap it for the settings) */
 function modeBadge(){const brk=S.rule==='chords';return `<button type="button" class="modebadge ${brk?'mb-brk':'mb-col'}" data-showset="1" title="See this match’s settings">${brk?'⚡ Chord Breaker':'★ Chord Collector'}</button>`}
 /* this match's settings, for reference only: they were fixed when the match began */
@@ -1411,7 +1493,7 @@ function settingsHTML(){
 function showSettings(){if(!S)return;openModal(settingsHTML(),()=>{$('okSet').onclick=closeModal})}
 $('setBtn').onclick=showSettings;
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-showset]'))showSettings()});
-$('helpBtn').onclick=()=>openModal(`<h2 id="ovTitle">How to play</h2><div class="rules">${rulesHTML()}</div><div class="row" style="margin-top:16px"><button class="primary" id="okHelp">Got it</button></div>`,()=>{$('okHelp').onclick=closeModal});
+$('helpBtn').onclick=()=>openModal(`<div class="howhead"><h2 id="ovTitle">How to play</h2><button class="ghostbtn watchbtn" type="button" data-tour="1">▶ Watch how to play</button></div><div class="rules">${rulesHTML()}</div><div class="row" style="margin-top:16px"><button class="primary" id="okHelp">Got it</button></div>`,()=>{$('okHelp').onclick=closeModal});
 document.addEventListener('click',ev=>{if(!ev.target.closest('.name.open'))document.querySelectorAll('.name.open').forEach(x=>{x.classList.remove('open');const d=x.querySelector('.cdot');d&&d.setAttribute('aria-expanded','false')});const i=ev.target.closest('.info');document.querySelectorAll('.info.open').forEach(x=>{if(x!==i)x.classList.remove('open')});if(i)i.classList.toggle('open')});
 let demoTimer=null;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-demo]');if(!b)return;const d=demo(b.dataset.demo);
@@ -1432,7 +1514,7 @@ function fillSound(){document.querySelectorAll('select[data-set="vibe"]').forEac
   document.querySelectorAll('.palNote').forEach(p=>p.innerHTML=palText());document.querySelectorAll('.palTip').forEach(x=>x.title=palText().replace(/<[^>]+>/g,''))}
 document.addEventListener('click',ev=>{if(ev.target.closest('.sndTog')){setSound(!soundOn);persist()}});
 function openModal(html,after){$('modal').innerHTML=html;$('overlay').classList.remove('hidden');after&&after();const b=$('modal').querySelector('button');b&&b.focus()}
-function closeModal(){$('overlay').classList.add('hidden')}
+function closeModal(){stopTour();$('overlay').classList.add('hidden')}
 $('overlay').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!(S&&gameOver()))closeModal()});
 new ResizeObserver(()=>{if(S&&!$('game').classList.contains('hidden'))render()}).observe($('scroller'));
 

@@ -18,6 +18,8 @@ ratios, like 2:1 and 3:2. Here the players share one string and take turns divid
 
 ## A turn
 
+- New to the game? Press **▶ Watch how to play** (beside How to play on the setup screen, and in the Rules
+  window) for a short animated walkthrough on a tiny string, with sound. It shows the play style you picked.
 - Click a mark on the string to preview your **bridge**, then click it again (or press **Place bridge**).
 - Each bridge cuts one piece of string into two whole-number pieces. Bridges can't be moved or taken back.
 - **Sacred stones** (grey diamonds) are set before each game. They split the string like bridges but
