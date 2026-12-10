@@ -811,7 +811,7 @@ function placeChord(pos,e,who){
 /* ===== the finale: after the last bridge, each player's harmonies play in turn (player 1 first) and light up on the string.
    Chord Collector replays every harmony collected during the game, in the order it was made;
    Chord Breaker plays only the chords still ringing at the end, left to right. Skip jumps to the results. ===== */
-let fin=null,finT=[];
+let fin=null,finT=[],finIdx=0;
 function finaleItems(){
   const per=S.names.map(()=>[]);
   if(isChords())chordsOn(S.n,cuts()).forEach(c=>{if(c.h)per[c.owner].push({h:c.h,pos:c.pos,l:c.l,r:c.r})});
@@ -823,7 +823,7 @@ function finaleItems(){
 function stopFinale(){finT.forEach(clearTimeout);finT=[];fin=null;const f=$('finale');if(f)f.remove()}
 function finale(){
   stopFinale();if(!S||!gameOver())return;
-  const per=finaleItems(),T=(fn,ms)=>finT.push(setTimeout(fn,ms)),STEP=soundOn?950:650;
+  const per=finaleItems(),T=(fn,ms)=>finT.push(setTimeout(fn,ms)),STEP=soundOn?950:650;finIdx=0;
   const box=document.createElement('div');box.id='finale';box.className='finale';box.setAttribute('aria-live','polite');$('stagebox').appendChild(box);
   let t=150;
   S.names.forEach((nm,p)=>{
@@ -841,7 +841,7 @@ function finale(){
         flash={lit,e:{pts:0,unis:[],nbrs:[],ratio:null},who:p,newIdx:[],t:Date.now()};
         box.querySelector('.fchips').insertAdjacentHTML('beforeend',`<span class="fchip">${chordChip(it.h)}<small>${it.l} | ${it.r}</small></span>`);
         const tot=box.querySelector('.ftot');tot.textContent=total;tot.classList.remove('bump');void tot.offsetWidth;tot.classList.add('bump');
-        if(audio()){const [lo,hi]=it.l===it.r?[keyPitch(it.pos,S.n),keyPitch(it.pos,S.n)]:pairAt(it.pos,S.n,it.l,it.r);note(lo,0,.2);note(hi,.16,.2);note(lo,.44,.15);note(hi,.44,.15)}
+        if(audio()){const i=finIdx++,[lo,hi,bass]=songPair(it.pos,S.n,it.l,it.r,i);if(i%4===0)note(bass,0,.12);note(lo,0,.2);note(hi,.16,.2);note(lo,.44,.15);note(hi,.44,.15)}
         render(true)},t);
       t+=STEP});
     t+=900;
@@ -890,9 +890,9 @@ function songFreqs(n,l,r){let a=110*n/l,b=110*n/r;while(Math.max(a,b)>1100){a/=2
   const k=homeHz()/220;a*=k;b*=k;while(Math.max(a,b)>1800){a/=2;b/=2}while(Math.min(a,b)<90){a*=2;b*=2}return [Math.min(a,b),Math.max(a,b)]}
 /* plays the song and returns its timeline: when each harmony sounds (seconds from now) and when the closing chord comes */
 function playSong(songs){const snd=audio(true);let t=.25;const beat=.62,line=[];
-  songs.forEach((sg,k)=>{sg.notes.forEach((nt,i)=>{const [l,r,,pos]=nt;const [lo,hi]=pos==null?songFreqs(sg.n,l,r):l===r?[keyPitch(pos,sg.n),keyPitch(pos,sg.n)]:pairAt(pos,sg.n,l,r);line.push({t,song:k,i,nt});
+  let idx=0;songs.forEach((sg,k)=>{sg.notes.forEach((nt,i)=>{const [l,r,,pos]=nt;const [lo,hi,bass]=songPair(pos==null?sg.n/2:pos,sg.n,l,r,idx);if(snd&&idx%4===0)note(bass,t,.13);idx++;line.push({t,song:k,i,nt});
     if(snd){note(lo,t,.2);note(hi,t+beat*.35,.18)}if(i%4===3){if(snd){note(lo,t+beat,.12);note(hi,t+beat,.12)}t+=beat*.7}t+=beat});t+=beat*.8});
-  const f=homeHz();if(snd){note(f,t,.2);note(f*1.5,t+.05,.16);note(f*2,t+.1,.16)}return {line,end:t,total:t+1.6}}
+  if(snd){const c=chordTones(0);note(c[0]/2,t,.14);note(c[0],t,.2);note(c[1],t+.05,.16);note(c[2],t+.1,.16);note(c[3],t+.15,.14)}return {line,end:t,total:t+1.6}}
 function hearRatios(list){if(!audio(true))return;const f=homeHz();let t=.05;
   CHR.filter(h=>list.includes(`${h.p}:${h.q}`)).sort((a,b)=>a.pts-b.pts).forEach(h=>{note(f,t,.2);note(f*h.p/h.q,t+.14,.18);t+=.55});note(f,t+.1,.16);note(f*2,t+.1,.14)}
 function endGame(){
@@ -1087,6 +1087,19 @@ function pairAt(pos,n,l,r){let lo=keyPitch(pos,n),ratio=Math.max(l,r)/Math.max(1
   while(ratio>4.01)ratio/=2;                       // very lopsided splits fold down by octaves
   let hi=lo*ratio;if(hi>2400){hi=lo;lo=hi/ratio}     // near the top, the interval hangs below the bridge's note
   return [lo,hi]}
+/* ===== the song's harmoniser =====
+   A song follows a simple chord progression in the chosen scale (four harmonies per chord). Each harmony is played on notes
+   of the current chord: where the bridge sits still decides how high it sounds (left low, right high), and the harmony still
+   decides how wide its two notes are (close ratios like 9:8 or 6:5 a step apart in the chord, 3:2 two steps, 2:1 an octave,
+   3:1 / 4:1 / 8:3 wider still). So the tune always comes from the players' moves, and it always sounds in tune. */
+const degFreq=d=>{const L=VIBES[vibe].scale.length,o=Math.floor(d/L),k=((d%L)+L)%L;return homeHz()/2*Math.pow(2,o)*stepRatio(k)};
+function progression(){const L=VIBES[vibe].scale.length;return L>=7?[0,5,3,4]:[0,3,1,0]}   // I–vi–IV–V, or a pentatonic walk
+function chordTones(bar){const L=VIBES[vibe].scale.length,c=progression()[bar%4],tri=[c,c+2,c+4],out=[];
+  for(let o=-1;o<3;o++)tri.forEach(t=>out.push(degFreq(t+o*L)));   // keep it warm: nothing shrill above ~1.5 kHz, nothing muddy below ~90 Hz
+  let f=out.sort((a,b)=>a-b).filter(x=>x>=90&&x<=1500);if(f.length<7)f=out.filter(x=>x<=1500).slice(-9);return f}
+function widthOf(l,r){if(l===r)return 3;const q=Math.max(l,r)/Math.min(l,r);return q<1.3?1:q<1.7?2:q<2.2?3:q<3.2?4:5}
+function songPair(pos,n,l,r,i){const tones=chordTones(Math.floor(i/4)),w=widthOf(l,r),top=tones.length-1-w;
+  const k=Math.max(0,Math.min(top,Math.round(pos/n*top)));return [tones[k],tones[k+w],tones[0]/2]}
 function sound(e,pos){
   if(!audio())return;
   if(e.ch){let t=0;
