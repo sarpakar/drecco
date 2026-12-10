@@ -98,6 +98,11 @@ in Chord Breaker, only the chords still ringing at the end. Press **Skip** to go
 - **Preview**: *Off* (reckon in your head), *Split*, or *Split + points*. Switching **Kid
   friendly** on also turns on the full preview. It's on by default; switch it off to read the lore in
   its grown-up form.
+- During play, a **★ Chord Collector** or **⚡ Chord Breaker** badge sits at the start of the header line. Tap it,
+  or **⚙ Settings**, to see this match's settings (play style, players, game length and turn order, match,
+  string, stones, harmonies, sound). They are for reference only; start a **New match** to change them.
+- The string works like a piano keyboard: bridges near 0 sound low and bridges near the far end sound high,
+  on the notes of the chosen scale, so every harmony has its own place in the tune.
 - Tap a letter of the **CHORD BATTLE** title to hear its note.
 - Sound: pick a scale & instrument in step 4 of the setup; **▶ Hear them** in step 5 plays your harmonies. During play, the sound switch and palette sit under the
   harmonies card. **♪ On / Off** mutes every sound in the game, including the harmony samples.
