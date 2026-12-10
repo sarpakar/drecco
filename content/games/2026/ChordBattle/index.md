@@ -50,7 +50,10 @@ single harmonies (at least one stays on). **Equal** (+1) is always on.
 | Tension | 9:8 whole tone +10 |
 
 Rarer harmonies score more: a piece can split p:q only if its length divides by p + q. Your harmonies and
-your sound palette make the song that plays at the end of each game; **♪ Play this game's song** replays it.
+your sound palette make the song that plays at the end of each game. **♪ Play this game's song** (and, at
+the end of a match, **♪ Play the whole match's song**) turns it into a sing-along: each harmony pops up in its
+player's colour, its bridge lights up on the string with notes floating out, and every player's counter
+bounces when one of theirs plays. **Done** goes back to the results.
 
 ## Play style 1: Chord Collector
 
