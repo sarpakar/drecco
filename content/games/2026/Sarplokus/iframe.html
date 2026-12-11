@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarplokus</title>
+<style>
+  :root {
+    --bg: #12151d;
+    --panel: #1a1f2b;
+    --panel2: #212736;
+    --line: #2c3344;
+    --ink: #e8ebf2;
+    --muted: #8d96aa;
+    --p0: #ff7849;
+    --p0-dark: #b9502b;
+    --p1: #2ec4b6;
+    --p1-dark: #1a8a80;
+    --gem: #f5c84c;
+    --bad: #ff5468;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px; -webkit-font-smoothing: antialiased; }
+  button, select, input { font: inherit; color: inherit; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+  header h1 span { color: var(--p0); }
+  header h1 b { color: var(--p1); font-weight: 800; }
+  header .tag { color: var(--muted); font-size: 12px; }
+  header .spacer { flex: 1; }
+  main { flex: 1; display: flex; gap: 16px; padding: 14px 16px; min-height: 0; }
+  #boardWrap { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  canvas#board { display: block; touch-action: none; cursor: crosshair; }
+  aside { width: 390px; flex: none; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+  .btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; transition: background .12s, border-color .12s; }
+  .btn:hover:not(:disabled) { background: #2a3245; border-color: #3b4560; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+  .btn.primary:hover { background: #fff; }
+  .btn.armed { background: #3d3415; border-color: var(--gem); color: var(--gem); }
+  kbd { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; position: relative; }
+  .card.active { border-color: var(--pc); box-shadow: 0 0 0 1px var(--pc) inset; }
+  .card .who { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .card .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--pc); }
+  .card .kind { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: auto; }
+  .card .total { font-size: 30px; font-weight: 800; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+  .card table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--muted); }
+  .card td { padding: 1px 0; }
+  .card td:last-child { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .card .flag { position: absolute; top: 10px; right: 12px; font-size: 11px; color: var(--muted); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  #status { min-height: 40px; line-height: 1.4; margin-bottom: 10px; }
+  #status .why { color: var(--bad); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .controls .btn { flex: 1; white-space: nowrap; }
+  #tray { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; }
+  .pc { aspect-ratio: 1; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 5px; position: relative; }
+  .pc:hover:not(.used) { border-color: #4a5573; }
+  .pc.sel { border-color: var(--ink); background: #2c3447; }
+  .pc.used { opacity: .14; cursor: default; }
+  .pc.locked { cursor: default; }
+  .pc svg { width: 100%; height: 100%; }
+  .pc .nm { position: absolute; bottom: 1px; right: 4px; font-size: 9px; color: var(--muted); }
+  #log { font-size: 12px; color: var(--muted); line-height: 1.55; max-height: 150px; overflow-y: auto; }
+  #log div b { font-weight: 700; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(8, 10, 15, .78); display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .overlay.show { display: flex; }
+  .dialog { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; width: min(640px, 100%); max-height: 100%; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .dialog h2 { margin: 0 0 4px; font-size: 22px; }
+  .dialog h3 { margin: 18px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .dialog p, .dialog li { line-height: 1.55; color: #c9cfdc; }
+  .dialog ul { padding-left: 20px; margin: 6px 0; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 16px; }
+  .form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  .form select, .form input { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .form .row { display: flex; gap: 6px; }
+  .form .row input { flex: 1; min-width: 0; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+  .final { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .final th, .final td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+  .final th:first-child, .final td:first-child { text-align: left; color: var(--muted); }
+  .final tr.tot td { font-weight: 800; font-size: 18px; color: var(--ink); border-bottom: none; }
+
+  @media (max-width: 860px) {
+    main { flex-direction: column; }
+    #boardWrap { flex: none; height: min(92vw, 62vh); }
+    aside { width: auto; overflow: visible; }
+    #app { height: auto; min-height: 100vh; }
+    .form { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span>Sarp</span><b>lokus</b></h1>
+    <div class="tag">a two-player corner-contact polyomino game</div>
+    <div class="spacer"></div>
+    <button class="btn" id="btnRules">Rules</button>
+    <button class="btn" id="btnNew">New game</button>
+  </header>
+  <main>
+    <section id="boardWrap"><canvas id="board"></canvas></section>
+    <aside>
+      <div class="cards">
+        <div class="card" id="card0" style="--pc: var(--p0)"></div>
+        <div class="card" id="card1" style="--pc: var(--p1)"></div>
+      </div>
+      <div class="panel">
+        <div id="status"></div>
+        <div class="controls">
+          <button class="btn" id="btnRot" title="Rotate clockwise (R / right-click / scroll)">Rotate<kbd>R</kbd></button>
+          <button class="btn" id="btnFlip" title="Mirror the piece (F)">Flip<kbd>F</kbd></button>
+        </div>
+        <div id="tray"></div>
+        <div class="controls">
+          <button class="btn" id="btnUndo">Undo<kbd>U</kbd></button>
+          <button class="btn" id="btnHints">Hints: on<kbd>H</kbd></button>
+          <button class="btn" id="btnRetire" title="Stop placing pieces for the rest of the game">Stop placing</button>
+        </div>
+        <div class="hint">Pick a piece, hover the board, click to place. Dots show your legal corner anchors. Click inside the game to use the keyboard shortcuts.</div>
+      </div>
+      <div class="panel"><div id="log"></div></div>
+    </aside>
+  </main>
+</div>
+
+<!-- Setup -->
+<div class="overlay show" id="setup">
+  <div class="dialog">
+    <h2>New game</h2>
+    <p>Two players claim a shared board with polyomino pieces. Pieces of the same colour may touch only at corners. Every square you cover scores 1 point; a gem adds its number on top.</p>
+    <div class="form">
+      <label>Players
+        <select id="optMode">
+          <option value="hc">Human (Ember) vs Computer (Tide)</option>
+          <option value="ch">Computer (Ember) vs Human (Tide)</option>
+          <option value="hh">Human vs Human (same screen)</option>
+          <option value="cc">Computer vs Computer (watch)</option>
+        </select>
+      </label>
+      <label>Computer strength
+        <select id="optLevel">
+          <option value="easy">Easy (greedy, random)</option>
+          <option value="medium">Medium (1-ply heuristic)</option>
+          <option value="hard" selected>Hard (3-move lookahead)</option>
+        </select>
+      </label>
+      <label>Board size
+        <select id="optSize">
+          <option value="10">10 × 10</option>
+          <option value="12">12 × 12</option>
+          <option value="14" selected>14 × 14</option>
+          <option value="16">16 × 16</option>
+        </select>
+      </label>
+      <label>Piece set
+        <select id="optSet">
+          <option value="standard" selected>Standard: 21 pieces (sizes 1–5)</option>
+          <option value="quick">Quick: 9 pieces (sizes 1–4)</option>
+        </select>
+      </label>
+      <label>Rocks
+        <select id="optRocks">
+          <option value="none">None</option>
+          <option value="few" selected>Few</option>
+          <option value="many">Many</option>
+        </select>
+      </label>
+      <label>Gems
+        <select id="optGems">
+          <option value="none">None</option>
+          <option value="some" selected>Some</option>
+          <option value="rich">Rich</option>
+        </select>
+      </label>
+      <label>Map seed
+        <div class="row"><input id="optSeed" type="number" min="1" max="999999"><button class="btn" id="btnDice" title="Random seed">Random</button></div>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnSetupRules">How to play</button>
+      <button class="btn primary" id="btnStart">Start game</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules -->
+<div class="overlay" id="rules">
+  <div class="dialog">
+    <h2>How to play Sarplokus</h2>
+    <p>Ember (orange) and Tide (teal) each own an identical set of polyomino pieces. Players alternate placing one piece per turn. Ember moves first.</p>
+    <h3>Placement</h3>
+    <ul>
+      <li>Your <b>first</b> piece must cover your home square (the ring in your colour).</li>
+      <li>Every later piece must touch at least one of your pieces <b>corner-to-corner</b>, and must <b>never share an edge</b> with your own pieces. Touching the opponent is allowed.</li>
+      <li>Pieces may not overlap pieces or rocks. Rotate (R) and flip (F) freely.</li>
+    </ul>
+    <h3>End of game</h3>
+    <ul>
+      <li>A player with no legal placement is out; the other keeps going. You may also choose to stop placing.</li>
+      <li>The game ends when both players are out.</li>
+    </ul>
+    <h3>Scoring</h3>
+    <ul>
+      <li>+1 for every square you cover.</li>
+      <li>A gem square scores its number <b>n</b> on top of that, so covering a gem marked n is worth n + 1.</li>
+    </ul>
+    <p>Nothing else scores. Highest score wins; equal scores are a draw.</p>
+    <div class="actions"><button class="btn primary" id="btnCloseRules">Got it</button></div>
+  </div>
+</div>
+
+<!-- Game over -->
+<div class="overlay" id="over">
+  <div class="dialog">
+    <h2 id="overTitle"></h2>
+    <div id="overBody"></div>
+    <div class="actions">
+      <button class="btn" id="btnViewBoard">View board</button>
+      <button class="btn" id="btnOverNew">New settings</button>
+      <button class="btn primary" id="btnRematch">Rematch (new map)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Sarplokus: game core (pure logic, no DOM). See window.Sarplokus API
+   at the bottom of this script for programmatic (bot) play.
+   ===================================================================== */
+
+// The 21 free polyominoes of size 1..5. Cells are [row, col].
+const PIECE_DEFS = [
+  { name: '1', cells: [[0,0]] },
+  { name: '2', cells: [[0,0],[0,1]] },
+  { name: 'I3', cells: [[0,0],[0,1],[0,2]] },
+  { name: 'V3', cells: [[0,0],[1,0],[1,1]] },
+  { name: 'I4', cells: [[0,0],[0,1],[0,2],[0,3]] },
+  { name: 'L4', cells: [[0,0],[1,0],[2,0],[2,1]] },
+  { name: 'T4', cells: [[0,0],[0,1],[0,2],[1,1]] },
+  { name: 'S4', cells: [[0,1],[0,2],[1,0],[1,1]] },
+  { name: 'O4', cells: [[0,0],[0,1],[1,0],[1,1]] },
+  { name: 'F', cells: [[0,1],[0,2],[1,0],[1,1],[2,1]] },
+  { name: 'I', cells: [[0,0],[0,1],[0,2],[0,3],[0,4]] },
+  { name: 'L', cells: [[0,0],[1,0],[2,0],[3,0],[3,1]] },
+  { name: 'N', cells: [[0,1],[1,1],[2,0],[2,1],[3,0]] },
+  { name: 'P', cells: [[0,0],[0,1],[1,0],[1,1],[2,0]] },
+  { name: 'T', cells: [[0,0],[0,1],[0,2],[1,1],[2,1]] },
+  { name: 'U', cells: [[0,0],[0,2],[1,0],[1,1],[1,2]] },
+  { name: 'V', cells: [[0,0],[1,0],[2,0],[2,1],[2,2]] },
+  { name: 'W', cells: [[0,0],[1,0],[1,1],[2,1],[2,2]] },
+  { name: 'X', cells: [[0,1],[1,0],[1,1],[1,2],[2,1]] },
+  { name: 'Y', cells: [[0,1],[1,0],[1,1],[2,1],[3,1]] },
+  { name: 'Z', cells: [[0,0],[0,1],[1,1],[2,1],[2,2]] },
+];
+const NP = PIECE_DEFS.length;
+const SIZE = PIECE_DEFS.map(d => d.cells.length);
+const PIECE_SETS = { standard: PIECE_DEFS.map((_, i) => i), quick: [0,1,2,3,4,5,6,7,8] };
+
+function normalize(cells) {
+  let mr = Infinity, mc = Infinity;
+  for (const [r, c] of cells) { mr = Math.min(mr, r); mc = Math.min(mc, c); }
+  return cells.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+// Transform t in 0..7: (t & 3) clockwise quarter turns, t >= 4 mirrors first.
+function transformCells(cells, t) {
+  return normalize(cells.map(([r, c]) => {
+    if (t >= 4) c = -c;
+    for (let k = 0; k < (t & 3); k++) { const nr = c, nc = -r; r = nr; c = nc; }
+    return [r, c];
+  }));
+}
+const XF = [], UNIQ = [], CANON = [];   // XF[pi][t] -> cells; UNIQ[pi] -> distinct t's; CANON[pi][t] -> representative t
+for (let pi = 0; pi < NP; pi++) {
+  XF[pi] = []; UNIQ[pi] = []; CANON[pi] = [];
+  const seen = new Map();
+  for (let t = 0; t < 8; t++) {
+    const cells = transformCells(PIECE_DEFS[pi].cells, t);
+    XF[pi][t] = cells;
+    const key = JSON.stringify(cells);
+    if (!seen.has(key)) { seen.set(key, t); UNIQ[pi].push(t); }
+    CANON[pi][t] = seen.get(key);
+  }
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* Board encoding: grid[i] = 0 empty, 1 Ember, 2 Tide, 3 rock; i = row * N + col. */
+function newState(cfg) {
+  const N = cfg.size, n = N * N;
+  const grid = new Int8Array(n), gem = new Int8Array(n), pid = new Int16Array(n);
+  const k = Math.floor((N - 1) / 3);
+  const home = [(N - 1 - k) * N + k, k * N + (N - 1 - k)];
+  const rng = mulberry32(cfg.seed);
+  const mirror = i => n - 1 - i;   // 180-degree symmetry keeps the map fair
+  const cheb = (i, j) => Math.max(Math.abs((i / N | 0) - (j / N | 0)), Math.abs(i % N - j % N));
+  const nearHome = (i, d) => home.some(h => cheb(h, i) <= d);
+
+  const rockTarget = Math.round(n * ({ none: 0, few: 0.04, many: 0.08 }[cfg.rocks] || 0));
+  let placed = 0, tries = 0;
+  while (placed < rockTarget && tries++ < 5000) {
+    const i = rng() * n | 0;
+    if (grid[i] || nearHome(i, 2)) continue;
+    grid[i] = 3; grid[mirror(i)] = 3; placed += i === mirror(i) ? 1 : 2;
+  }
+  const gemTarget = Math.round(n * ({ none: 0, some: 0.035, rich: 0.07 }[cfg.gems] || 0));
+  placed = 0; tries = 0;
+  while (placed < gemTarget && tries++ < 5000) {
+    const i = rng() * n | 0;
+    if (grid[i] || gem[i] || nearHome(i, 1)) continue;
+    const v = rng() < 0.55 ? 2 : 3;
+    gem[i] = v; gem[mirror(i)] = v; placed += i === mirror(i) ? 1 : 2;
+  }
+  const set = PIECE_SETS[cfg.set] || PIECE_SETS.standard;
+  const avail = [new Uint8Array(NP), new Uint8Array(NP)];
+  for (const pi of set) { avail[0][pi] = 1; avail[1][pi] = 1; }
+  let rocks = 0; for (let i = 0; i < n; i++) if (grid[i] === 3) rocks++;
+  return {
+    N, grid, gem, pid, home, cfg, avail,
+    setSize: set.length,
+    placed: [0, 0], done: [false, false],
+    turn: 0, over: false, history: [], last: null, moveNo: 0,
+    playable: n - rocks,
+  };
+}
+
+function edgeOwn(S, i, v) {
+  const N = S.N, g = S.grid, r = i / N | 0, c = i - r * N;
+  return (r > 0 && g[i - N] === v) || (r < N - 1 && g[i + N] === v) ||
+         (c > 0 && g[i - 1] === v) || (c < N - 1 && g[i + 1] === v);
+}
+function diagOwn(S, i, v) {
+  const N = S.N, g = S.grid, r = i / N | 0, c = i - r * N;
+  return (r > 0 && c > 0 && g[i - N - 1] === v) || (r > 0 && c < N - 1 && g[i - N + 1] === v) ||
+         (r < N - 1 && c > 0 && g[i + N - 1] === v) || (r < N - 1 && c < N - 1 && g[i + N + 1] === v);
+}
+// Empty squares where player p could start a normal (corner-contact) placement.
+function anchors(S, p) {
+  const v = p + 1, out = [];
+  if (S.placed[p] === 0) return S.grid[S.home[p]] === 0 ? [S.home[p]] : [];
+  for (let i = 0; i < S.grid.length; i++)
+    if (S.grid[i] === 0 && diagOwn(S, i, v) && !edgeOwn(S, i, v)) out.push(i);
+  return out;
+}
+// Indices covered if the shape fits on empty squares without edge contact to own pieces, else null.
+function fits(S, v, cells, r0, c0) {
+  const N = S.N, idx = new Array(cells.length);
+  for (let k = 0; k < cells.length; k++) {
+    const r = r0 + cells[k][0], c = c0 + cells[k][1];
+    if (r < 0 || c < 0 || r >= N || c >= N) return null;
+    const i = r * N + c;
+    if (S.grid[i] !== 0 || edgeOwn(S, i, v)) return null;
+    idx[k] = i;
+  }
+  return idx;
+}
+// Full legality check with a human-readable reason (used by the UI and the bot API).
+function classify(S, p, pi, t, r0, c0) {
+  if (!S.avail[p][pi]) return { ok: false, why: 'That piece has already been used.' };
+  const N = S.N, v = p + 1, cells = XF[pi][t], idx = [];
+  let corner = false, home = false;
+  for (const [dr, dc] of cells) {
+    const r = r0 + dr, c = c0 + dc;
+    if (r < 0 || c < 0 || r >= N || c >= N) return { ok: false, why: 'Off the board.' };
+    const i = r * N + c;
+    if (S.grid[i] === 3) return { ok: false, why: 'Blocked by a rock.' };
+    if (S.grid[i] !== 0) return { ok: false, why: 'Overlaps a piece.' };
+    if (edgeOwn(S, i, v)) return { ok: false, why: 'Shares an edge with your own piece.' };
+    if (diagOwn(S, i, v)) corner = true;
+    if (i === S.home[p]) home = true;
+    idx.push(i);
+  }
+  if (S.placed[p] === 0)
+    return home ? { ok: true, kind: 'normal', idx } : { ok: false, why: 'Your first piece must cover your home square.' };
+  if (corner) return { ok: true, kind: 'normal', idx };
+  return { ok: false, why: 'Must touch your own piece corner-to-corner.' };
+}
+
+/* Move generation: every legal placement for player p. */
+function genMoves(S, p) {
+  const res = [], N = S.N, v = p + 1;
+  {
+    const an = anchors(S, p), seen = new Set();
+    for (let pi = 0; pi < NP; pi++) {
+      if (!S.avail[p][pi]) continue;
+      for (const t of UNIQ[pi]) {
+        const cells = XF[pi][t];
+        for (const a of an) {
+          const ar = a / N | 0, ac = a - ar * N;
+          for (const [dr, dc] of cells) {
+            const r0 = ar - dr, c0 = ac - dc;
+            if (r0 < 0 || c0 < 0) continue;
+            const key = ((pi * 8 + t) * N + r0) * N + c0;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const idx = fits(S, v, cells, r0, c0);
+            if (idx) res.push({ pi, t, r: r0, c: c0, kind: 'normal', idx });
+          }
+        }
+      }
+    }
+  }
+  return res;
+}
+function hasMove(S, p) {
+  const N = S.N, v = p + 1, an = anchors(S, p);
+  for (let pi = 0; pi < NP; pi++) {
+    if (!S.avail[p][pi]) continue;
+    for (const t of UNIQ[pi]) for (const a of an) {
+      const ar = a / N | 0, ac = a - ar * N;
+      for (const [dr, dc] of XF[pi][t]) if (fits(S, v, XF[pi][t], ar - dr, ac - dc)) return true;
+    }
+  }
+  return false;
+}
+
+function applyMove(S, p, m) {
+  S.moveNo++;
+  for (const i of m.idx) { S.grid[i] = p + 1; S.pid[i] = S.moveNo; }
+  S.avail[p][m.pi] = 0; S.placed[p]++;
+}
+function undoMove(S, p, m) {
+  for (const i of m.idx) { S.grid[i] = 0; S.pid[i] = 0; }
+  S.avail[p][m.pi] = 1; S.placed[p]--;
+  S.moveNo--;
+}
+
+/* Scoring: 1 point per covered square, plus the gem's value for each covered gem. Nothing else scores. */
+function analyze(S) {
+  const n = S.N * S.N, g = S.grid;
+  const out = [0, 1].map(() => ({ cells: 0, gems: 0, total: 0 }));
+  for (let i = 0; i < n; i++) if (g[i] === 1 || g[i] === 2) { out[g[i] - 1].cells++; out[g[i] - 1].gems += S.gem[i]; }
+  for (const o of out) o.total = o.cells + o.gems;
+  return out;
+}
+
+// Multi-source BFS through empty squares: who can reach each empty square first?
+function voronoi(S) {
+  const N = S.N, n = N * N, g = S.grid, res = [0, 0];
+  const d = [new Int16Array(n).fill(32000), new Int16Array(n).fill(32000)], q = new Int32Array(n);
+  for (let p = 0; p < 2; p++) {
+    let h = 0, tl = 0;
+    for (let i = 0; i < n; i++) if (g[i] === p + 1) { d[p][i] = 0; q[tl++] = i; }
+    if (tl === 0 && g[S.home[p]] === 0) { d[p][S.home[p]] = 0; q[tl++] = S.home[p]; }
+    while (h < tl) {
+      const i = q[h++], r = i / N | 0, c = i - r * N, nd = d[p][i] + 1;
+      if (r > 0 && g[i - N] === 0 && d[p][i - N] > nd) { d[p][i - N] = nd; q[tl++] = i - N; }
+      if (r < N - 1 && g[i + N] === 0 && d[p][i + N] > nd) { d[p][i + N] = nd; q[tl++] = i + N; }
+      if (c > 0 && g[i - 1] === 0 && d[p][i - 1] > nd) { d[p][i - 1] = nd; q[tl++] = i - 1; }
+      if (c < N - 1 && g[i + 1] === 0 && d[p][i + 1] > nd) { d[p][i + 1] = nd; q[tl++] = i + 1; }
+    }
+  }
+  for (let i = 0; i < n; i++) if (g[i] === 0) {
+    if (d[0][i] < d[1][i]) res[0]++; else if (d[1][i] < d[0][i]) res[1]++;
+  }
+  return res;
+}
+
+/* Heuristic evaluation from player p's point of view (antisymmetric: eval(S,p) == -eval(S,1-p)). */
+function evaluate(S, p, anchorWeight = 0.45) {
+  const o = 1 - p, A = analyze(S);
+  const prog = Math.min(1, (A[0].cells + A[1].cells) / Math.max(1, S.playable * 0.85));
+  let v = A[p].total - A[o].total;
+  const ap = S.done[p] ? 0 : anchors(S, p).length, ao = S.done[o] ? 0 : anchors(S, o).length;
+  v += anchorWeight * (1 - 0.6 * prog) * (ap - ao);
+  const vr = voronoi(S);
+  v += 0.2 * (1 - prog) * (vr[p] - vr[o]);
+  return v;
+}
+
+function aiChoose(S, p, level, rng = Math.random) {
+  const o = 1 - p;
+  const moves = genMoves(S, p);
+  if (level === 'easy') {
+    if (!moves.length) return null;
+    const maxSz = Math.max(...moves.map(m => SIZE[m.pi]));
+    const pool = moves.filter(m => SIZE[m.pi] >= maxSz - 1);
+    return pool[rng() * pool.length | 0];
+  }
+  if (!moves.length) return null;
+  for (const m of moves) {
+    applyMove(S, p, m);
+    m.v = evaluate(S, p) + (level === 'medium' ? (rng() - 0.5) * 0.6 : 0);
+    undoMove(S, p, m);
+  }
+  moves.sort((a, b) => b.v - a.v);
+  if (level === 'medium') return moves[0];
+
+  // Hard: 3-ply search. For each of my best candidates, take the opponent's most damaging replies,
+  // then my best follow-up to each; keep the candidate whose worst case is best.
+  const HW = 0.8, CANDIDATES = 8, REPLIES = 3;
+  const ev = () => evaluate(S, p, HW);
+  const bestFollowUp = floor => {
+    let v = floor;
+    for (const f of genMoves(S, p)) { applyMove(S, p, f); const e = ev(); undoMove(S, p, f); if (e > v) v = e; }
+    return v;
+  };
+  for (const m of moves) { applyMove(S, p, m); m.v = ev(); undoMove(S, p, m); }
+  moves.sort((a, b) => b.v - a.v);
+  const deadline = performance.now() + 1800;
+  let best = moves[0], bestVal = -Infinity;
+  const K = Math.min(CANDIDATES, moves.length);
+  for (let k = 0; k < K; k++) {
+    const m = moves[k];
+    applyMove(S, p, m);
+    let val;
+    const replies = S.done[o] ? [] : genMoves(S, o);
+    if (!replies.length) val = bestFollowUp(ev());
+    else {
+      for (const r of replies) { applyMove(S, o, r); r.v = ev(); undoMove(S, o, r); }
+      replies.sort((a, b) => a.v - b.v);
+      val = Infinity;
+      for (let j = 0; j < Math.min(REPLIES, replies.length); j++) {
+        const r = replies[j];
+        applyMove(S, o, r);
+        const fv = bestFollowUp(r.v);
+        undoMove(S, o, r);
+        if (fv < val) val = fv;
+        if (val <= bestVal) break;   // this candidate can't beat the current best
+      }
+    }
+    undoMove(S, p, m);
+    if (val > bestVal) { bestVal = val; best = m; }
+    if (performance.now() > deadline && k >= 2) break;
+  }
+  return best;
+}
+
+/* =====================================================================
+   UI / controller
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const NAMES = ['Ember', 'Tide'];
+const COL = [
+  { fill: '#ff7849', dark: '#b9502b', hi: '#ffab8a', rgb: '255,120,73' },
+  { fill: '#2ec4b6', dark: '#1a8a80', hi: '#8fe6dd', rgb: '46,196,182' },
+];
+let G = null;              // current game state
+let CFG = null;            // current settings
+let PLAYERS = ['human', 'ai'];
+let LEVEL = 'hard';
+let aiTimer = null, aiGen = 0;
+const ui = { sel: -1, t: 0, hover: null, hints: true, lastTouch: null, msg: '' };
+let logLines = [];
+
+function isAI(p) { return PLAYERS[p] === 'ai'; }
+function allAI() { return PLAYERS[0] === 'ai' && PLAYERS[1] === 'ai'; }
+function humanTurn() { return G && !G.over && !isAI(G.turn); }
+
+function log(html) { logLines.unshift(html); logLines = logLines.slice(0, 60); }
+function pName(p) { return `<b style="color:${COL[p].fill}">${NAMES[p]}</b>`; }
+
+function startGame(cfg, players, level) {
+  CFG = cfg; PLAYERS = players; LEVEL = level;
+  logLines = [];
+  G = newState(cfg);
+  Object.assign(ui, { sel: -1, t: 0, hover: null, msg: '' });
+  log(`New ${cfg.size}×${cfg.size} game, map seed ${cfg.seed}. ${pName(0)} moves first.`);
+  $('#over').classList.remove('show');
+  afterTurnChange(true);
+}
+
+// Called after every move: find who moves next, mark players with no legal moves as out.
+function advanceTurn(silent) {
+  let p = 1 - G.turn;
+  for (let k = 0; k < 2; k++) {
+    if (!G.done[p] && !hasMove(G, p)) {
+      G.done[p] = true;
+      if (!silent) log(`${pName(p)} has no legal placements left.`);
+    }
+    if (!G.done[p]) { G.turn = p; break; }
+    p = 1 - p;
+  }
+  if (G.done[0] && G.done[1]) G.over = true;
+}
+
+function commit(m, p, silent) {
+  applyMove(G, p, m);
+  G.history.push({ type: 'place', p, pi: m.pi, t: m.t, r: m.r, c: m.c, kind: m.kind });
+  G.last = { p, idx: m.idx };
+  if (!silent) {
+    const gems = m.idx.reduce((s, i) => s + G.gem[i], 0);
+    log(`${pName(p)} placed ${PIECE_DEFS[m.pi].name} (${SIZE[m.pi]})` +
+      (gems ? `, +${gems} gems` : '') + '.');
+  }
+  advanceTurn(silent);
+}
+
+function retire(p, silent) {
+  G.done[p] = true;
+  G.history.push({ type: 'retire', p });
+  if (!silent) log(`${pName(p)} stopped placing.`);
+  G.turn = p;
+  advanceTurn(silent);
+}
+
+function rebuild(history) {
+  G = newState(CFG);
+  for (const h of history) {
+    if (h.type === 'retire') { retire(h.p, true); continue; }
+    const c = classify(G, h.p, h.pi, h.t, h.r, h.c);
+    commit({ pi: h.pi, t: h.t, r: h.r, c: h.c, kind: c.kind, idx: c.idx }, h.p, true);
+  }
+}
+
+function undo() {
+  if (!G || !G.history.length || allAI()) return;
+  cancelAI();
+  const h = G.history.slice();
+  h.pop();
+  rebuild(h);
+  while (G.history.length && !G.over && isAI(G.turn)) { h.pop(); rebuild(h); }
+  log('Move undone.');
+  ui.msg = '';
+  afterTurnChange(true);
+}
+
+function cancelAI() { aiGen++; if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
+
+function afterTurnChange() {
+  if (G.over) { render(); showGameOver(); return; }
+  if (!G.avail[G.turn][ui.sel]) ui.sel = -1;
+  render();
+  if (isAI(G.turn)) {
+    const gen = ++aiGen;
+    const delay = allAI() ? 450 : 250;
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      if (gen !== aiGen || !G || G.over) return;
+      const p = G.turn;
+      const m = aiChoose(G, p, LEVEL);
+      if (gen !== aiGen) return;
+      if (!m) { retire(p); } else commit(m, p);
+      afterTurnChange();
+    }, delay);
+  }
+}
+
+function showGameOver() {
+  const A = analyze(G);
+  const t0 = A[0].total, t1 = A[1].total;
+  $('#overTitle').innerHTML = t0 === t1 ? 'Draw' :
+    `${pName(t0 > t1 ? 0 : 1)} wins by ${Math.abs(t0 - t1)}`;
+  const row = (label, k) => `<tr><td>${label}</td><td>${A[0][k]}</td><td>${A[1][k]}</td></tr>`;
+  $('#overBody').innerHTML = `<table class="final">
+    <tr><th></th><th style="color:${COL[0].fill}">${NAMES[0]}</th><th style="color:${COL[1].fill}">${NAMES[1]}</th></tr>
+    ${row('Squares covered', 'cells')}${row('Gems', 'gems')}
+    <tr class="tot"><td>Total</td><td>${t0}</td><td>${t1}</td></tr></table>`;
+  log(`Game over: ${NAMES[0]} ${t0}, ${NAMES[1]} ${t1}.`);
+  renderSide();
+  $('#over').classList.add('show');
+}
+
+/* ---------- rendering ---------- */
+const cv = $('#board'), ctx = cv.getContext('2d');
+const geo = { pad: 10, cs: 30, side: 400 };
+let lastAnalysis = null;
+
+function pivotOf(cells) {
+  let sr = 0, sc = 0;
+  for (const [r, c] of cells) { sr += r; sc += c; }
+  sr /= cells.length; sc /= cells.length;
+  let best = cells[0], bd = Infinity;
+  for (const cell of cells) { const d = (cell[0] - sr) ** 2 + (cell[1] - sc) ** 2; if (d < bd) { bd = d; best = cell; } }
+  return best;
+}
+function previewPlacement() {
+  if (!humanTurn() || ui.sel < 0 || !ui.hover) return null;
+  const cells = XF[ui.sel][ui.t], pv = pivotOf(cells);
+  const r0 = ui.hover[0] - pv[0], c0 = ui.hover[1] - pv[1];
+  const res = classify(G, G.turn, ui.sel, ui.t, r0, c0);
+  const shown = cells.map(([dr, dc]) => [r0 + dr, c0 + dc]);
+  return { r0, c0, shown, res, legal: res.ok, why: res.why || '' };
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function gemPath(cx, cy, s) {
+  ctx.beginPath(); ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s * 0.8, cy); ctx.lineTo(cx, cy + s); ctx.lineTo(cx - s * 0.8, cy); ctx.closePath();
+}
+
+function drawBoard() {
+  const wrap = $('#boardWrap');
+  const side = Math.max(220, Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight)));
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(side * dpr)) {
+    cv.width = Math.round(side * dpr); cv.height = Math.round(side * dpr);
+    cv.style.width = side + 'px'; cv.style.height = side + 'px';
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, side, side);
+  if (!G) return;
+  const N = G.N, pad = 10, cs = (side - 2 * pad) / N;
+  Object.assign(geo, { pad, cs, side });
+  const A = lastAnalysis = analyze(G);
+  const g = G.grid, gap = Math.max(1.5, cs * 0.06), rad = Math.min(6, cs * 0.18);
+  const X = c => pad + c * cs, Y = r => pad + r * cs;
+
+  rr(0, 0, side, side, 14); ctx.fillStyle = '#1a1f2b'; ctx.fill();
+
+  // empty squares, rocks, gems, homes
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c, x = X(c), y = Y(r);
+    if (g[i] === 3) {
+      rr(x + gap / 2, y + gap / 2, cs - gap, cs - gap, rad); ctx.fillStyle = '#0c0f15'; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.strokeStyle = '#272d3b'; ctx.lineWidth = 1.2;
+      for (let k = -cs; k < cs; k += cs / 4) { ctx.beginPath(); ctx.moveTo(x + k, y + cs); ctx.lineTo(x + k + cs, y); ctx.stroke(); }
+      ctx.restore();
+      continue;
+    }
+    if (g[i] !== 0) continue;
+    rr(x + gap / 2, y + gap / 2, cs - gap, cs - gap, rad);
+    ctx.fillStyle = '#252b39'; ctx.fill();
+    if (G.gem[i]) {
+      gemPath(x + cs / 2, y + cs / 2, cs * 0.3);
+      ctx.fillStyle = G.gem[i] === 3 ? '#f5c84c' : '#d9b14a'; ctx.fill();
+      ctx.fillStyle = '#2a2108'; ctx.font = `800 ${Math.round(cs * 0.3)}px ui-sans-serif, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.gem[i], x + cs / 2, y + cs / 2 + 1);
+    }
+    for (let p = 0; p < 2; p++) if (G.home[p] === i) {
+      ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, cs * 0.3, 0, Math.PI * 2);
+      ctx.strokeStyle = COL[p].fill; ctx.lineWidth = Math.max(2, cs * 0.08); ctx.stroke();
+    }
+  }
+
+  // pieces: inset squares, bridged to neighbours of the same piece so each piece reads as one shape
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c, v = g[i];
+    if (v !== 1 && v !== 2) continue;
+    const col = COL[v - 1], x = X(c), y = Y(r);
+    ctx.fillStyle = col.fill;
+    rr(x + gap / 2, y + gap / 2, cs - gap, cs - gap, rad); ctx.fill();
+    if (c < N - 1 && G.pid[i + 1] === G.pid[i]) ctx.fillRect(x + cs - gap / 2 - rad, y + gap / 2, gap + 2 * rad, cs - gap);
+    if (r < N - 1 && G.pid[i + N] === G.pid[i]) ctx.fillRect(x + gap / 2, y + cs - gap / 2 - rad, cs - gap, gap + 2 * rad);
+  }
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c, v = g[i];
+    if ((v === 1 || v === 2) && G.gem[i]) {
+      gemPath(X(c) + cs / 2, Y(r) + cs / 2, cs * 0.22);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+    }
+  }
+
+  // last move outline
+  if (G.last) outline(G.last.idx.map(i => [i / N | 0, i % N]), 'rgba(255,255,255,.9)', 2, false);
+
+  // anchors for the human to move
+  if (humanTurn() && ui.hints) {
+    const p = G.turn;
+    for (const a of anchors(G, p)) {
+      const r = a / N | 0, c = a % N;
+      ctx.beginPath(); ctx.arc(X(c) + cs / 2, Y(r) + cs / 2, Math.max(2.5, cs * 0.1), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${COL[p].rgb},0.85)`; ctx.fill();
+    }
+  }
+
+  // hover preview
+  const pv = previewPlacement();
+  if (pv) {
+    const p = G.turn;
+    for (const [r, c] of pv.shown) {
+      if (r < 0 || c < 0 || r >= N || c >= N) continue;
+      rr(X(c) + gap / 2, Y(r) + gap / 2, cs - gap, cs - gap, rad);
+      ctx.fillStyle = pv.legal ? `rgba(${COL[p].rgb},0.62)` : 'rgba(255,84,104,0.38)';
+      ctx.fill();
+    }
+    outline(pv.shown, pv.legal ? '#fff' : '#ff5468', 2, false);
+  }
+}
+
+// Outline the union of a set of cells.
+function outline(cells, color, w, dashed) {
+  const { pad, cs } = geo, set = new Set(cells.map(([r, c]) => r + ',' + c));
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dashed ? [5, 4] : []);
+  ctx.beginPath();
+  for (const [r, c] of cells) {
+    const x = pad + c * cs, y = pad + r * cs;
+    if (!set.has((r - 1) + ',' + c)) { ctx.moveTo(x, y); ctx.lineTo(x + cs, y); }
+    if (!set.has((r + 1) + ',' + c)) { ctx.moveTo(x, y + cs); ctx.lineTo(x + cs, y + cs); }
+    if (!set.has(r + ',' + (c - 1))) { ctx.moveTo(x, y); ctx.lineTo(x, y + cs); }
+    if (!set.has(r + ',' + (c + 1))) { ctx.moveTo(x + cs, y); ctx.lineTo(x + cs, y + cs); }
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+function pieceSVG(cells, color) {
+  const h = Math.max(...cells.map(c => c[0])) + 1, w = Math.max(...cells.map(c => c[1])) + 1, s = Math.max(h, w, 3);
+  const ox = (s - w) / 2, oy = (s - h) / 2;
+  return `<svg viewBox="0 0 ${s} ${s}">` + cells.map(([r, c]) =>
+    `<rect x="${ox + c + 0.06}" y="${oy + r + 0.06}" width=".88" height=".88" rx=".18" fill="${color}"/>`).join('') + '</svg>';
+}
+
+function renderCards() {
+  const A = lastAnalysis || analyze(G);
+  for (let p = 0; p < 2; p++) {
+    const el = $('#card' + p), a = A[p];
+    let left = 0, leftCells = 0;
+    for (let pi = 0; pi < NP; pi++) if (G.avail[p][pi]) { left++; leftCells += SIZE[pi]; }
+    const flag = G.over ? '' : G.done[p] ? 'out' : (G.turn === p ? (isAI(p) ? 'thinking…' : 'to move') : '');
+    el.classList.toggle('active', !G.over && G.turn === p);
+    el.innerHTML = `
+      <div class="who"><span class="sw"></span>${NAMES[p]}<span class="kind">${isAI(p) ? 'Computer' : 'Human'}</span></div>
+      <div class="total">${a.total}</div>
+      <table>
+        <tr><td>Squares</td><td>${a.cells}</td></tr>
+        <tr><td>Gems</td><td>${a.gems}</td></tr>
+        <tr><td>Pieces left</td><td>${left} <span style="color:var(--muted)">(${leftCells} sq)</span></td></tr>
+      </table>
+      ${flag ? `<div class="flag" style="top:44px;color:${G.turn === p ? COL[p].fill : 'var(--muted)'}">${flag}</div>` : ''}`;
+  }
+}
+
+function renderSide() {
+  if (!G) return;
+  renderCards();
+  const p = G.turn, human = humanTurn();
+  // status
+  let st;
+  if (G.over) st = 'Game over.';
+  else if (!human) st = `${pName(p)} (computer) is thinking…`;
+  else if (ui.sel < 0) st = `${pName(p)} to move. Select a piece below.` + (G.placed[p] === 0 ? ' Your first piece must cover your home ring.' : '');
+  else {
+    const pv = previewPlacement();
+    st = `${pName(p)} placing <b>${PIECE_DEFS[ui.sel].name}</b>.`;
+    if (pv && !pv.legal) st += ` <span class="why">${pv.why}</span>`;
+  }
+  $('#status').innerHTML = st;
+  // tray: the player to move (or Ember while the computer is thinking in a mixed game)
+  const tp = human ? p : (PLAYERS.indexOf('human') >= 0 ? PLAYERS.indexOf('human') : p);
+  const color = COL[tp].fill;
+  let html = '';
+  for (let pi = 0; pi < NP; pi++) {
+    const inSet = (PIECE_SETS[CFG.set] || PIECE_SETS.standard).includes(pi);
+    if (!inSet) continue;
+    const used = !G.avail[tp][pi], sel = human && tp === p && ui.sel === pi;
+    const cells = sel ? XF[pi][ui.t] : PIECE_DEFS[pi].cells;
+    html += `<div class="pc${used ? ' used' : ''}${sel ? ' sel' : ''}${human ? '' : ' locked'}" data-pi="${pi}" title="${PIECE_DEFS[pi].name}">${pieceSVG(cells, color)}<span class="nm">${PIECE_DEFS[pi].name}</span></div>`;
+  }
+  $('#tray').innerHTML = html;
+  // controls
+  $('#btnRot').disabled = $('#btnFlip').disabled = !human || ui.sel < 0;
+  $('#btnUndo').disabled = !G.history.length || allAI();
+  $('#btnRetire').disabled = !human;
+  $('#btnHints').innerHTML = `Hints: ${ui.hints ? 'on' : 'off'}<kbd>H</kbd>`;
+  $('#log').innerHTML = logLines.map(l => `<div>${l}</div>`).join('');
+}
+
+function render() { drawBoard(); renderSide(); }
+
+/* ---------- input ---------- */
+function cellAt(ev) {
+  const rect = cv.getBoundingClientRect();
+  const x = ev.clientX - rect.left - geo.pad, y = ev.clientY - rect.top - geo.pad;
+  const c = Math.floor(x / geo.cs), r = Math.floor(y / geo.cs);
+  if (!G || r < 0 || c < 0 || r >= G.N || c >= G.N) return null;
+  return [r, c];
+}
+function setHover(cell) {
+  const a = ui.hover, same = a && cell && a[0] === cell[0] && a[1] === cell[1];
+  if (same || (!a && !cell)) return;
+  ui.hover = cell; render();
+}
+cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') setHover(cellAt(ev)); });
+cv.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') setHover(null); });
+cv.addEventListener('pointerdown', ev => {
+  if (!humanTurn() || ui.sel < 0) return;
+  if (ev.button === 2) return;
+  const cell = cellAt(ev);
+  if (!cell) return;
+  if (ev.pointerType === 'touch') {
+    // first tap previews, second tap on the same square places
+    const a = ui.hover;
+    if (!a || a[0] !== cell[0] || a[1] !== cell[1]) { ui.hover = cell; render(); return; }
+  } else ui.hover = cell;
+  placeFromPreview();
+});
+cv.addEventListener('contextmenu', ev => { ev.preventDefault(); rotate(1); });
+cv.addEventListener('wheel', ev => { if (humanTurn() && ui.sel >= 0) { ev.preventDefault(); rotate(ev.deltaY > 0 ? 1 : -1); } }, { passive: false });
+
+function placeFromPreview() {
+  const pv = previewPlacement();
+  if (!pv) return;
+  if (!pv.legal) { renderSide(); return; }
+  const p = G.turn, pi = ui.sel;
+  ui.sel = -1;
+  commit({ pi, t: ui.t, r: pv.r0, c: pv.c0, kind: pv.res.kind, idx: pv.res.idx }, p);
+  afterTurnChange();
+}
+function rotate(d) { if (ui.sel < 0) return; const f = ui.t & 4; ui.t = f | ((ui.t + d + 4) & 3); render(); }
+function flip() { if (ui.sel < 0) return; ui.t ^= 4; render(); }
+
+$('#tray').addEventListener('click', ev => {
+  const el = ev.target.closest('.pc');
+  if (!el || !humanTurn()) return;
+  const pi = +el.dataset.pi;
+  if (!G.avail[G.turn][pi]) return;
+  ui.sel = ui.sel === pi ? -1 : pi;
+  render();
+});
+$('#btnRot').onclick = () => rotate(1);
+$('#btnFlip').onclick = flip;
+$('#btnUndo').onclick = undo;
+$('#btnHints').onclick = () => { ui.hints = !ui.hints; render(); };
+$('#btnRetire').onclick = () => {
+  if (!humanTurn()) return;
+  if (!$('#btnRetire').dataset.confirm) {
+    $('#btnRetire').dataset.confirm = '1'; $('#btnRetire').textContent = 'Click again to confirm';
+    setTimeout(() => { delete $('#btnRetire').dataset.confirm; $('#btnRetire').textContent = 'Stop placing'; }, 2500);
+    return;
+  }
+  delete $('#btnRetire').dataset.confirm; $('#btnRetire').textContent = 'Stop placing';
+  retire(G.turn); afterTurnChange();
+};
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') return;
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;   // leave browser shortcuts (reload, find, ...) alone
+  if ($('.overlay.show')) { if (ev.key === 'Escape') { $('#rules').classList.remove('show'); } return; }
+  const k = ev.key.toLowerCase();
+  if (k === 'r') rotate(1);
+  else if (k === 'e') rotate(-1);
+  else if (k === 'f') flip();
+  else if (k === 'u') undo();
+  else if (k === 'h') { ui.hints = !ui.hints; render(); }
+  else if (k === 'escape') { ui.sel = -1; render(); }
+  else if (k === 'enter' || k === ' ') { if (ui.hover) { ev.preventDefault(); placeFromPreview(); } }
+});
+window.addEventListener('resize', () => render());
+
+/* ---------- dialogs ---------- */
+function randomSeed() { return 1 + Math.floor(Math.random() * 999999); }
+$('#optSeed').value = randomSeed();
+$('#btnDice').onclick = () => { $('#optSeed').value = randomSeed(); };
+function readSetup() {
+  return {
+    cfg: {
+      size: +$('#optSize').value, set: $('#optSet').value, rocks: $('#optRocks').value, gems: $('#optGems').value,
+      seed: Math.max(1, +$('#optSeed').value || randomSeed()),
+    },
+    players: { hc: ['human', 'ai'], ch: ['ai', 'human'], hh: ['human', 'human'], cc: ['ai', 'ai'] }[$('#optMode').value],
+    level: $('#optLevel').value,
+  };
+}
+$('#btnStart').onclick = () => {
+  const s = readSetup();
+  cancelAI();
+  $('#setup').classList.remove('show');
+  startGame(s.cfg, s.players, s.level);
+};
+$('#btnNew').onclick = () => { $('#optSeed').value = randomSeed(); $('#setup').classList.add('show'); };
+$('#btnOverNew').onclick = () => { $('#over').classList.remove('show'); $('#optSeed').value = randomSeed(); $('#setup').classList.add('show'); };
+$('#btnRematch').onclick = () => { cancelAI(); startGame({ ...CFG, seed: randomSeed() }, PLAYERS, LEVEL); };
+$('#btnViewBoard').onclick = () => $('#over').classList.remove('show');
+$('#btnRules').onclick = $('#btnSetupRules').onclick = () => $('#rules').classList.add('show');
+$('#btnCloseRules').onclick = () => $('#rules').classList.remove('show');
+
+/* ---------- bot API ----------
+   window.Sarplokus.getState()   -> plain snapshot of the game
+   window.Sarplokus.legalMoves() -> legal moves for the player to move
+   window.Sarplokus.play(move)   -> play {piece, transform, row, col} for a human-controlled seat
+*/
+window.Sarplokus = {
+  pieces: PIECE_DEFS.map(d => ({ name: d.name, cells: d.cells })),
+  transforms: 'transform t in 0..7: (t % 4) clockwise quarter-turns, t >= 4 mirrors left-right first; cells are then shifted so the min row/col is 0',
+  shape(piece, transform) { return XF[PIECE_DEFS.findIndex(d => d.name === piece)][transform]; },
+  getState() {
+    if (!G) return null;
+    const N = G.N, A = analyze(G), rows = arr => Array.from({ length: N }, (_, r) => Array.from(arr.slice(r * N, r * N + N)));
+    return {
+      size: N, turn: G.turn, over: G.over, players: PLAYERS.slice(),
+      board: rows(G.grid), gems: rows(G.gem),
+      home: G.home.map(i => [i / N | 0, i % N]),
+      remaining: [0, 1].map(p => PIECE_DEFS.filter((_, pi) => G.avail[p][pi]).map(d => d.name)),
+      out: G.done.slice(),
+      scores: [0, 1].map(p => ({ ...A[p] })),
+      history: G.history.map(h => h.type === 'retire' ? h : { p: h.p, piece: PIECE_DEFS[h.pi].name, transform: h.t, row: h.r, col: h.c }),
+    };
+  },
+  legalMoves() {
+    if (!G || G.over) return [];
+    return genMoves(G, G.turn).map(m => ({
+      piece: PIECE_DEFS[m.pi].name, transform: m.t, row: m.r, col: m.c,
+      cells: m.idx.map(i => [i / G.N | 0, i % G.N]),
+    }));
+  },
+  play(move) {
+    if (!G || G.over) throw new Error('No game in progress.');
+    if (isAI(G.turn)) throw new Error('It is the computer\'s turn.');
+    const pi = PIECE_DEFS.findIndex(d => d.name === move.piece);
+    if (pi < 0) throw new Error('Unknown piece ' + move.piece);
+    const t = (move.transform | 0) & 7;
+    const res = classify(G, G.turn, pi, t, move.row | 0, move.col | 0);
+    if (!res.ok) throw new Error(res.why);
+    ui.sel = -1;
+    commit({ pi, t, r: move.row | 0, c: move.col | 0, kind: res.kind, idx: res.idx }, G.turn);
+    afterTurnChange();
+    return true;
+  },
+  // exposed for testing / bot authors who want to reuse the engine
+  _engine: { newState, genMoves, applyMove, undoMove, classify, analyze, evaluate, aiChoose, hasMove, advanceTurn },
+};
+
+// Draw an empty frame behind the setup dialog.
+startGame({ size: 14, set: 'standard', rocks: 'few', gems: 'some', seed: +$('#optSeed').value }, ['human', 'ai'], 'hard');
+</script>
+</body>
+</html>
